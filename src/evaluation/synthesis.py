@@ -16,7 +16,6 @@ Nguyên tắc đánh giá khách quan của task này:
 
 from __future__ import annotations
 
-import csv
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -25,8 +24,7 @@ from typing import Iterable
 import numpy as np
 import pandas as pd
 
-from .statistics import (SCALAR_METRICS, bootstrap_confusion, bootstrap_difference, scores_from_confusion,
-                         seed_rule, verdict)
+from .statistics import bootstrap_confusion, bootstrap_difference, scores_from_confusion, seed_rule, verdict
 
 PROTOCOLS = ("project_wise", "seen_project")
 REPORTED_METRICS = ("macro_f1", "weighted_f1", "mcc", "accuracy", "macro_recall", "macro_precision")
@@ -425,11 +423,3 @@ def labels_from_schema(schema: Path) -> list[str]:
     mapping = yaml.safe_load(Path(schema).read_text(encoding="utf-8"))["cwe_mapping"]
     return [cwe for cwe, _ in sorted(mapping.items(), key=lambda kv: kv[1])]
 
-
-def write_rows(path: Path, rows: list[dict]) -> None:
-    if not rows:
-        return
-    with Path(path).open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
-        writer.writeheader()
-        writer.writerows(rows)
