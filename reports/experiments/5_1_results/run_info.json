@@ -1,10 +1,15 @@
 {
-  "revision": "863e43cbc0d90ba256f6ff59919bf61cba23a85a",
+  "revision": "faa075ab0e079670044f802161da85f4d170cb96",
   "n_boot": 2000,
   "boot_seed": 0,
   "on_kaggle": false,
-  "baselines_rerun": false,
-  "ablation_methods": [],
+  "baselines_rerun": true,
+  "ablation_methods": [
+    "ablation_f0",
+    "ablation_a1",
+    "ablation_a2",
+    "ablation_a3"
+  ],
   "methods": [
     "majority",
     "random",
@@ -21,6 +26,10 @@
     "arm_p1",
     "arm_p2",
     "codebert_2",
-    "codebert_4"
+    "codebert_4",
+    "ablation_f0",
+    "ablation_a1",
+    "ablation_a2",
+    "ablation_a3"
   ]
 }

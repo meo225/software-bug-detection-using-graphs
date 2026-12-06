@@ -4,14 +4,18 @@ Mã: `src/evaluation/error_analysis.py`, `scripts/sample_label_audit.py`, notebo
 Notebook: [5_2_error_analysis.ipynb](../../notebooks/5_2_error_analysis.ipynb).
 Kết quả: [5_2_results/](5_2_results/).
 
-> **Trạng thái.** Báo cáo này mới chốt **thiết kế** và **bảng kiểm tra nhãn 50 mẫu**. Mục kết quả để trống cho tới khi notebook chạy xong trên Kaggle GPU. Phần kiểm tra nhãn cần người điền bảng. Không có con số nào dưới đây là ước lượng.
+> **Trạng thái.** Báo cáo này mới chốt **thiết kế** và **bảng kiểm tra nhãn 50 mẫu**. Lần chạy Kaggle đầu tiên dừng ở bước so baseline (xem mục 1); notebook đã được sửa và cần chạy lại. Mục kết quả để trống cho tới khi notebook chạy xong trên Kaggle GPU. Phần kiểm tra nhãn cần người điền bảng. Không có con số nào dưới đây là ước lượng.
 
 ## 1. Mô hình được phân tích và lý do
 
 Các task trước chỉ lưu confusion matrix của seed 42, không lưu prediction từng mẫu. Muốn biết mô hình sai ở **mẫu nào** thì phải huấn luyện lại. Notebook làm hai việc:
 
 - **GGNN trên Graph B, cấu hình L1** đã cố định ở Task 4.2, đúng cấu hình C0 của Task 4.3. Huấn luyện lại 3 seed × 2 protocol với `--save-predictions`. Không đổi siêu tham số nào, theo quy ước "5.2 dùng cấu hình đã chốt ở 4.2".
-- **Baseline `token_nodes` của 4.1a** chạy lại với `--save-predictions` để làm đối chứng. Một lỗi chỉ đáng quy cho biểu diễn graph khi baseline đọc cùng hàm lại không mắc. Notebook kiểm tra baseline chạy lại khớp **tuyệt đối** với `baselines_results.csv` đã commit trước khi dùng.
+- **Baseline `token_nodes` của 4.1a** chạy lại với `--save-predictions` để làm đối chứng. Một lỗi chỉ đáng quy cho biểu diễn graph khi baseline đọc cùng hàm lại không mắc. Notebook so baseline chạy lại với `baselines_results.csv` đã commit trước khi dùng (`synthesis.baseline_reproduction`). Có hai mức kiểm tra:
+  - `majority` và `random` phải trùng tuyệt đối.
+  - Hai baseline token fit hồi quy logistic bằng lbfgs, mà kết quả lệch ở chữ số thập phân thứ ba khi đổi loại CPU, nên chỉ cần lệch dưới 0,01. Độ lệch thực tế được ghi vào `baseline_reproduction.csv`.
+
+  Lần chạy đầu trên Kaggle dừng ở bước này. Khi đó notebook còn đòi trùng tuyệt đối, trong khi máy GPU của Kaggle cho baseline token lệch 0,0028 so với máy CPU đã chạy Task 4.1a. Cùng mã, máy CPU của Kaggle trong Task 5.1 cho kết quả trùng tuyệt đối. Cờ `--save-predictions` chỉ ghi lại nhãn dự đoán đã tính, không đổi phép tính.
 
 `predictions.csv` lưu cho mỗi mẫu test: `y_true`, `y_pred`, xác suất của lớp dự đoán, xác suất của lớp đúng, và hạng của lớp đúng. Từ đó tính được calibration và top-k mà confusion matrix không cho.
 
@@ -21,7 +25,7 @@ Mỗi con số được đặt cạnh một mốc để tránh đọc nhầm m�
 
 | Mục notebook | Câu hỏi | Cách đo và mốc so sánh |
 | :--- | :--- | :--- |
-| 4. Tổng quan | Mô hình có tự tin đúng mức không? | ECE 10 bin; top-1, top-3, top-5 accuracy, so với baseline token |
+| 4. Tổng quan | Mô hình có tự tin đúng mức không? | ECE với 10 khoảng xác suất đều nhau; top-1, top-3 và top-5 accuracy của GGNN; accuracy đặt cạnh baseline token |
 | 5. Lỗi ổn định | Lỗi có lặp lại qua seed không, và có trùng với baseline không? | Số seed đúng trên mỗi mẫu (0 đến 3); bảng chéo GNN với token |
 | 6. Kích thước graph | Graph lớn hay graph bị cắt có khó hơn không? | Accuracy theo bin số node, số cạnh và tỷ lệ cạnh DATA_DEP, **kèm số mẫu mỗi bin**; tách riêng graph `is_oversized` |
 | 7. Họ CWE | Nhầm lẫn có nằm trong cùng họ lỗ hổng không? | Tỷ lệ lỗi nằm trong cùng họ so với **tỷ lệ kỳ vọng** nếu dự đoán độc lập với nhãn (lift); top cặp nhầm; ma trận theo họ |

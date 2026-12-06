@@ -55,8 +55,13 @@
 
   Kết luận "khác biệt vững" khi đủ cả ba, "khác biệt yếu" khi chỉ seed hoặc bootstrap đạt, "không phân biệt được" khi cả hai đều không đạt. Lý do: 5.1 đo được bất định do tập test lớn gấp 4 đến 7 lần bất định do seed, nên quy tắc seed đứng một mình là dễ dãi.
   - Phép so sánh khai báo trước trong `synthesis.py`, không chọn mô hình tốt nhất trên test để so.
-  - Không dùng accuracy để xếp hạng: baseline majority có accuracy cao hơn phần lớn GNN.
+  - Không dùng accuracy để xếp hạng: trên `project_wise`, baseline majority có accuracy cao hơn mọi GNN.
   - Nhóm lớp đầu, giữa, đuôi chia theo **số mẫu train** cộng dồn 50% và 80%.
 - 5.2, 5.3: dùng cấu hình đã chốt ở 4.2, tức C0 của 4.3. Không chạy lại với cấu hình khác mà không ghi lý do. Chạy với `--save-predictions` để có prediction từng mẫu test; cờ này không dùng cùng `--frozen-selection`.
-- 5.2: baseline token chạy lại với `--save-predictions` phải khớp tuyệt đối `baselines_results.csv` đã commit. Bảng kiểm tra nhãn 50 mẫu rút trước khi có prediction (`scripts/sample_label_audit.py`, seed 42). Người kiểm tra điền ngoài notebook theo thang của bài DiverseVul, không đổi tập mẫu.
+- 5.1, 5.2: baseline 4.1a chạy lại được so với `baselines_results.csv` đã commit bằng `synthesis.baseline_reproduction`:
+  - `majority` và `random` phải trùng tuyệt đối;
+  - hai baseline token chỉ cần lệch dưới 0,01, vì hồi quy logistic lbfgs lệch ở chữ số thập phân thứ ba khi đổi loại CPU (máy GPU của Kaggle lệch 0,0028).
+
+  5.1 cần confusion matrix trùng tuyệt đối nên chạy baseline trên máy CPU; lần chạy lại đã commit ở `reports/experiments/5_1_results/baselines_rerun/`.
+- 5.2: Bảng kiểm tra nhãn 50 mẫu rút trước khi có prediction (`scripts/sample_label_audit.py`, seed 42). Người kiểm tra điền ngoài notebook theo thang của bài DiverseVul, không đổi tập mẫu.
 - 5.3: bỏ CFG hoặc DATA_DEP bằng `--edge-types` trên Graph B (`0 2` bỏ CFG, `0 1` bỏ DATA_DEP, `0` chỉ AST). Bốn nhánh F0, A1, A2, A3 đăng ký trước trong `src/training/edge_ablation.py`, chạy **trong cùng phiên** như 4.3, và so với F0 bằng bootstrap ghép cặp trên prediction. Số GGNN-B của 4.2 chỉ là tham chiếu lịch sử.

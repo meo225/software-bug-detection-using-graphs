@@ -1,9 +1,9 @@
-verdict,,khác biệt vững,khác biệt vững,không phân biệt được,không phân biệt được
-direction,,cao hơn,thấp hơn,thấp hơn,cao hơn
-B,protocol,,,,
-random,project_wise,12,0,0,0
-random,seen_project,12,0,0,0
-token_method,project_wise,1,10,1,0
-token_method,seen_project,0,12,0,0
-token_nodes,project_wise,0,10,1,1
-token_nodes,seen_project,0,11,1,0
+verdict,,khác biệt vững,khác biệt yếu,khác biệt vững,khác biệt yếu,không phân biệt được,không phân biệt được
+direction,,cao hơn,cao hơn,thấp hơn,thấp hơn,thấp hơn,cao hơn
+B,protocol,,,,,,
+random,project_wise,10,6,0,0,0,0
+random,seen_project,16,0,0,0,0,0
+token_method,project_wise,0,1,7,7,1,0
+token_method,seen_project,0,0,14,2,0,0
+token_nodes,project_wise,0,0,13,1,1,1
+token_nodes,seen_project,0,0,14,1,1,0

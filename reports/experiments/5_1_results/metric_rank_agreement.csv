@@ -1,6 +1,6 @@
 metric,project_wise,seen_project
-accuracy,0.691,0.853
-macro_precision,0.897,0.947
-macro_recall,0.897,0.974
-mcc,0.882,0.932
-weighted_f1,0.903,0.924
+accuracy,0.645,0.873
+macro_precision,0.893,0.955
+macro_recall,0.896,0.982
+mcc,0.835,0.931
+weighted_f1,0.884,0.934
