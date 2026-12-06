@@ -113,3 +113,9 @@ def test_project_concentration_and_functions_per_commit():
     assert table.train_n.sum() == 6101
     per_commit = ea.functions_per_commit(SAMPLES)
     assert len(per_commit) == len(SAMPLES) and per_commit.min() >= 1
+
+
+def test_coarse_families_split_memory_from_the_rest():
+    assert set(ea.COARSE_FAMILIES) == {"bộ nhớ", "khác"}
+    assert sorted(ea.COARSE_FAMILIES["bộ nhớ"] + ea.COARSE_FAMILIES["khác"]) == sorted(LABELS)
+    assert "CWE-787" in ea.COARSE_FAMILIES["bộ nhớ"] and "CWE-20" in ea.COARSE_FAMILIES["khác"]

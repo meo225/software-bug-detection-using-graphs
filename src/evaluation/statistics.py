@@ -32,6 +32,11 @@ def _per_class(cm: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.n
     return precision, recall, f1, support
 
 
+def per_class_f1(cm: Sequence[Sequence[int]] | np.ndarray) -> np.ndarray:
+    """F1 của từng lớp từ một confusion matrix ``[K, K]``, cùng quy ước với ``classification_report``."""
+    return _per_class(np.asarray(cm, dtype=float))[2]
+
+
 def scores_from_confusion(cm: Sequence[Sequence[int]] | np.ndarray) -> dict[str, np.ndarray | float]:
     """Metric vô hướng từ một hoặc nhiều confusion matrix (hàng = thật, cột = dự đoán).
 
@@ -104,25 +109,31 @@ def bootstrap_paired_difference(y_true: Sequence[int], pred_a: Sequence[int], pr
 
     Cần prediction từng mẫu theo cùng thứ tự. Đây là cách so sánh chặt nhất hai mô hình trên
     cùng tập test, vì nó loại phần dao động chung do độ khó của từng mẫu.
+
+    ``pred_a`` và ``pred_b`` có thể là mảng ``[S, N]`` gồm prediction của S seed. Khi đó chênh
+    lệch là trung bình metric qua seed của A trừ của B, và mỗi lần rút dùng chung một bộ chỉ số
+    cho mọi seed, nên khoảng tin cậy phản ánh cả dao động theo seed lẫn theo mẫu test.
     """
-    y_true, pred_a, pred_b = (np.asarray(v, dtype=np.int64) for v in (y_true, pred_a, pred_b))
-    if not len(y_true) == len(pred_a) == len(pred_b):
-        raise ValueError("Ba dãy phải cùng độ dài")
+    y_true = np.asarray(y_true, dtype=np.int64)
+    pred_a, pred_b = (np.atleast_2d(np.asarray(v, dtype=np.int64)) for v in (pred_a, pred_b))
+    if pred_a.shape[1] != len(y_true) or pred_b.shape[1] != len(y_true):
+        raise ValueError("Prediction và nhãn thật phải cùng số mẫu")
     rng = np.random.default_rng(seed)
     n = len(y_true)
     index = rng.integers(0, n, size=(n_boot, n))
 
-    def matrices(pred: np.ndarray) -> np.ndarray:
+    def resampled(pred: np.ndarray) -> np.ndarray:
         cell = y_true[index] * n_classes + pred[index]
         counts = np.zeros((n_boot, n_classes * n_classes), dtype=np.int64)
         np.add.at(counts, (np.arange(n_boot)[:, None], cell), 1)
-        return counts.reshape(n_boot, n_classes, n_classes)
+        return scores_from_confusion(counts.reshape(n_boot, n_classes, n_classes))[metric]
 
-    point = (scores_from_confusion(confusion(y_true, pred_a, n_classes))[metric]
-             - scores_from_confusion(confusion(y_true, pred_b, n_classes))[metric])
-    samples = (scores_from_confusion(matrices(pred_a))[metric]
-               - scores_from_confusion(matrices(pred_b))[metric])
-    return _difference_summary(point, samples, level)
+    def averaged(preds: np.ndarray) -> tuple[float, np.ndarray]:
+        point = np.mean([scores_from_confusion(confusion(y_true, p, n_classes))[metric] for p in preds])
+        return point, np.mean([resampled(p) for p in preds], axis=0)
+
+    (point_a, samples_a), (point_b, samples_b) = averaged(pred_a), averaged(pred_b)
+    return _difference_summary(point_a - point_b, samples_a - samples_b, level)
 
 
 def _difference_summary(point: float, samples: np.ndarray, level: float) -> dict[str, float]:
@@ -179,13 +190,12 @@ def verdict(seed_decision: str, ci_low: float | None, ci_high: float | None,
     khi metric phụ cùng dấu, vì cùng dấu mà không vượt nhiễu thì chưa phải bằng chứng.
     Thiếu bootstrap thì chỉ xét hai nguồn còn lại.
     """
-    checks = [seed_decision != "trong độ lệch chuẩn"]
-    if ci_low is not None and ci_high is not None:
-        checks.append(ci_low > 0 or ci_high < 0)
-    if agreeing_metrics is not None and other_metrics:
-        checks.append(agreeing_metrics * 2 > other_metrics)
-    if all(checks):
+    seed_ok = seed_decision != "trong độ lệch chuẩn"
+    has_boot = ci_low is not None and ci_high is not None and not (math.isnan(ci_low) or math.isnan(ci_high))
+    boot_ok = (ci_low > 0 or ci_high < 0) if has_boot else None
+    metric_ok = agreeing_metrics * 2 > other_metrics if agreeing_metrics is not None and other_metrics else None
+    if not (seed_ok or boot_ok):
+        return "không phân biệt được"
+    if all(check for check in (seed_ok, boot_ok, metric_ok) if check is not None):
         return "khác biệt vững"
-    if any(checks[:2]):
-        return "khác biệt yếu"
-    return "không phân biệt được"
+    return "khác biệt yếu"

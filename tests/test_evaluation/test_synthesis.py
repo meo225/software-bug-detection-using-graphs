@@ -4,6 +4,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -131,3 +132,27 @@ def test_ablation_methods_are_absent_until_results_exist(tmp_path):
     (tmp_path / "F0" / "results.csv").write_text("x\n")
     found = syn.ablation_methods(ROOT, tmp_path)
     assert [m.key for m in found] == ["ablation_f0"] and found[0].match == {"model": "ggnn", "graph": "graph_b"}
+
+
+def test_paired_comparison_aligns_seeds_and_reports_every_metric():
+    rng = np.random.default_rng(0)
+    ids = [f"row-{i}" for i in range(60)]
+    truth = rng.integers(0, 3, 60)
+
+    def frame(accuracy: float, shift: int) -> pd.DataFrame:
+        rows = []
+        for seed in (42, 43, 44):
+            local = np.random.default_rng(seed + shift)
+            pred = np.where(local.random(60) < accuracy, truth, local.integers(0, 3, 60))
+            for protocol in syn.PROTOCOLS:
+                rows += [{"protocol": protocol, "split": "test", "seed": seed, "sample_id": i,
+                          "y_true": int(t), "y_pred": int(p)} for i, t, p in zip(ids, truth, pred)]
+        return pd.DataFrame(rows).sample(frac=1, random_state=1)  # thứ tự lộn xộn có chủ ý
+
+    table = syn.paired_comparison({"F0": frame(0.9, 0), "A1": frame(0.2, 100)}, "F0", 3, n_boot=200)
+    assert set(table.metric) == set(syn.REPORTED_METRICS) and set(table.protocol) == set(syn.PROTOCOLS)
+    assert (table[table.metric == "macro_f1"].delta > 0).all() and table.excludes_zero.any()
+    broken = frame(0.5, 7)
+    broken = broken[~((broken.seed == 43) & (broken.sample_id == "row-3"))]
+    with pytest.raises(ValueError, match="cùng tập mẫu"):
+        syn.prediction_matrix(broken, "project_wise")

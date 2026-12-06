@@ -94,3 +94,19 @@ def test_seed_rule_and_verdict_need_more_than_one_source_of_evidence():
     assert verdict("cao hơn", 0.01, 0.05, 1, 4) == "khác biệt yếu"  # metric phụ ngược dấu
     assert verdict("trong độ lệch chuẩn", -0.01, 0.05, 4, 4) == "không phân biệt được"
     assert verdict("thấp hơn", None, None, 3, 4) == "khác biệt vững"  # thiếu bootstrap
+    # Thiếu bootstrap mà quy tắc seed không đạt: metric phụ cùng dấu không đủ thành bằng chứng.
+    assert verdict("trong độ lệch chuẩn", None, None, 3, 4) == "không phân biệt được"
+    assert verdict("trong độ lệch chuẩn", float("nan"), float("nan"), 4, 4) == "không phân biệt được"
+
+
+def test_paired_bootstrap_averages_over_seeds_with_shared_indices():
+    y_true, a1 = random_predictions(5, n=400)
+    _, a2 = random_predictions(6, n=400)
+    _, b1 = random_predictions(7, n=400)
+    _, b2 = random_predictions(8, n=400)
+    multi = bootstrap_paired_difference(y_true, np.stack([a1, a2]), np.stack([b1, b2]), 5, n_boot=300)
+    singles = [bootstrap_paired_difference(y_true, a, b, 5, n_boot=300)["delta"] for a, b in ((a1, b1), (a2, b2))]
+    assert multi["delta"] == pytest.approx(np.mean(singles))
+    assert multi["low"] <= multi["delta"] <= multi["high"]
+    same = bootstrap_paired_difference(y_true, np.stack([a1, a2]), np.stack([a1, a2]), 5, n_boot=50)
+    assert same["low"] == same["high"] == 0

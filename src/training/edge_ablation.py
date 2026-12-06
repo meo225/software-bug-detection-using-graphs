@@ -41,8 +41,9 @@ ARM_HYPOTHESES = {
     "A1": "Nếu luồng điều khiển mang tín hiệu riêng cho CWE thì bỏ CFG làm Macro-F1 giảm so với F0.",
     "A2": "Nếu phụ thuộc dữ liệu mang tín hiệu riêng cho CWE, nhất là lỗi bộ nhớ và số học, thì bỏ "
           "DATA_DEP làm Macro-F1 giảm so với F0.",
-    "A3": "Nếu cạnh ngữ nghĩa nói chung có ích thì chỉ giữ AST làm Macro-F1 giảm so với F0. Nhánh này "
-          "cùng đầu vào node với Graph A, nên còn là phép kiểm tra chéo với kết quả GGNN-A.",
+    "A3": "Nếu cạnh ngữ nghĩa nói chung có ích thì chỉ giữ AST làm Macro-F1 giảm so với F0. Graph B bỏ "
+          "hết cạnh CFG và DATA_DEP trùng đầu vào với Graph A (notebook kiểm tra điều này), nên A3 chính "
+          "là GGNN-A ở cấu hình L1, ô còn thiếu khi so Graph A với Graph B ở Task 4.2.",
 }
 
 

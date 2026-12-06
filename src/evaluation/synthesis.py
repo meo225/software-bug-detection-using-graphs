@@ -86,6 +86,16 @@ METHODS: tuple[Method, ...] = (
 #: Nhánh của Task 5.3, chỉ được thêm khi thư mục kết quả đã có trong repo hoặc được chỉ định.
 ABLATION_DIR = "reports/experiments/5_3_results/arms"
 
+# Các phép so sánh được khai báo trước khi nhìn bảng tổng hợp, để không chọn cặp theo kết quả.
+#: RQ1: mọi mô hình học được so với hai baseline token và baseline ngẫu nhiên.
+RQ1_REFERENCES = ("token_nodes", "token_method", "random")
+#: RQ2: cùng mô hình, cùng cấu hình, chỉ khác Graph B với Graph A. Dương nghĩa là Graph B hơn.
+RQ2_PAIRS = (("gcn_b_default", "gcn_a_default"), ("ggnn_b_default", "ggnn_a_default"),
+             ("gcn_b_l1", "gcn_a_l1"))
+#: RQ2 phần ablation 5.3: F0 trừ từng nhánh. Dương nghĩa là loại cạnh bị bỏ có ích.
+ABLATION_PAIRS = (("ablation_f0", "ablation_a1"), ("ablation_f0", "ablation_a2"),
+                  ("ablation_f0", "ablation_a3"))
+
 
 def ablation_methods(root: Path, directory: str | Path | None = None) -> list[Method]:
     """Các nhánh 5.3 có kết quả đầy đủ. Thiếu thì trả về rỗng để 5.1 vẫn chạy được."""
@@ -242,6 +252,49 @@ def compare(summary: pd.DataFrame, confusions: dict, pairs: Iterable[tuple[str, 
             row.update({"boot_low": low, "boot_high": high,
                         "verdict": verdict(rule, low, high, agree, len(CHECK_METRICS))})
             rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def prediction_matrix(predictions: pd.DataFrame, protocol: str, split: str = "test",
+                      order: Iterable[str] | None = None) -> tuple[list[str], np.ndarray, np.ndarray]:
+    """Xếp prediction của một nhánh thành mảng ``[seed, mẫu]`` theo thứ tự ``sample_id`` cố định.
+
+    Trả về (danh sách sample_id, nhãn thật, prediction). Báo lỗi nếu các seed không phủ cùng
+    một tập mẫu, vì khi đó so sánh ghép cặp không còn hợp lệ.
+    """
+    sub = predictions[(predictions.protocol == protocol) & (predictions.split == split)]
+    table = sub.pivot(index="sample_id", columns="seed", values="y_pred")
+    if table.isna().any().any():
+        raise ValueError(f"Các seed không phủ cùng tập mẫu ({protocol}, {split})")
+    ids = list(order) if order is not None else sorted(table.index)
+    if set(ids) != set(table.index):
+        raise ValueError("Tập mẫu khác với thứ tự yêu cầu")
+    truth = sub.drop_duplicates("sample_id").set_index("sample_id").y_true
+    return ids, truth.loc[ids].to_numpy(), table.loc[ids].to_numpy().T
+
+
+def paired_comparison(predictions: dict[str, pd.DataFrame], control: str, n_classes: int,
+                      protocols: Iterable[str] = PROTOCOLS, n_boot: int = 2000, seed: int = 0) -> pd.DataFrame:
+    """So từng nhánh với nhánh đối chứng bằng bootstrap ghép cặp gộp ba seed, trên mọi metric chính.
+
+    Dùng khi các nhánh lưu prediction từng mẫu trên cùng tập test, như Task 5.3. ``delta`` là
+    nhánh đối chứng trừ nhánh được so, nên dương nghĩa là thay đổi của nhánh làm giảm điểm.
+    """
+    from .statistics import bootstrap_paired_difference
+
+    rows = []
+    for protocol in protocols:
+        ids, truth, base = prediction_matrix(predictions[control], protocol)
+        for arm, frame in predictions.items():
+            if arm == control:
+                continue
+            _, other_truth, preds = prediction_matrix(frame, protocol, order=ids)
+            if not np.array_equal(truth, other_truth):
+                raise ValueError(f"Nhãn thật của {arm} khác nhánh đối chứng")
+            for metric in REPORTED_METRICS:
+                diff = bootstrap_paired_difference(truth, base, preds, n_classes, n_boot, seed, metric=metric)
+                rows.append({"arm": arm, "protocol": protocol, "metric": metric, **diff,
+                             "excludes_zero": diff["low"] > 0 or diff["high"] < 0})
     return pd.DataFrame(rows)
 
 

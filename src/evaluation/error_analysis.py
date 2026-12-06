@@ -32,6 +32,10 @@ CWE_FAMILIES = {
 }
 #: Gom thô hơn: an toàn bộ nhớ (hai họ đầu) so với phần còn lại, theo gợi ý "lỗi bộ nhớ" của plan.
 MEMORY_FAMILIES = ("bộ đệm", "con trỏ và vòng đời bộ nhớ")
+COARSE_FAMILIES = {
+    "bộ nhớ": tuple(c for name in MEMORY_FAMILIES for c in CWE_FAMILIES[name]),
+    "khác": tuple(c for name, items in CWE_FAMILIES.items() if name not in MEMORY_FAMILIES for c in items),
+}
 
 #: Thang phân loại của bài DiverseVul khi kiểm tra thủ công 50 mẫu, giữ nguyên để so được với họ.
 AUDIT_VERDICTS = {
