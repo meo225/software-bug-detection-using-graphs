@@ -156,3 +156,20 @@ def test_paired_comparison_aligns_seeds_and_reports_every_metric():
     broken = broken[~((broken.seed == 43) & (broken.sample_id == "row-3"))]
     with pytest.raises(ValueError, match="cùng tập mẫu"):
         syn.prediction_matrix(broken, "project_wise")
+
+
+def test_baseline_reproduction_is_exact_for_deterministic_baselines_and_tolerant_for_tokens():
+    committed = pd.read_csv(ROOT / "reports/graph/4_1a_results/baselines_results.csv")
+    table = syn.baseline_reproduction(committed, committed.copy())
+    assert (table.max_abs_diff == 0).all() and set(table.model) == {"majority", "random", "token_method", "token_nodes"}
+    drifted = committed.copy()
+    drifted.loc[drifted.model == "token_nodes", "macro_f1"] += 0.0028  # độ lệch đo được giữa hai loại máy
+    table = syn.baseline_reproduction(committed, drifted).set_index(["model", "protocol", "split"])
+    assert table.max_abs_diff.max() == pytest.approx(0.0028)
+    for model, change in (("token_nodes", 0.02), ("random", 1e-6)):
+        broken = committed.copy()
+        broken.loc[broken.model == model, "mcc"] += change
+        with pytest.raises(ValueError):
+            syn.baseline_reproduction(committed, broken)
+    with pytest.raises(ValueError):
+        syn.baseline_reproduction(committed, committed.iloc[1:])

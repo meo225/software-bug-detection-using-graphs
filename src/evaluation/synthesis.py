@@ -199,6 +199,35 @@ def check_confusions(runs: pd.DataFrame, confusions: dict, seed: int = 42, tol: 
     return pd.DataFrame(rows)
 
 
+#: Baseline không có phép tính dấu phẩy động nhạy với phần cứng: chạy lại ở đâu cũng phải trùng tuyệt đối.
+DETERMINISTIC_BASELINES = ("majority", "random")
+BASELINE_TOLERANCE = 0.01
+
+
+def baseline_reproduction(committed: pd.DataFrame, rerun: pd.DataFrame,
+                          tolerance: float = BASELINE_TOLERANCE) -> pd.DataFrame:
+    """So baseline 4.1a chạy lại với kết quả đã commit; trả về độ lệch lớn nhất theo mô hình và split.
+
+    ``majority`` và ``random`` phải trùng tuyệt đối. Hai baseline token fit hồi quy logistic bằng
+    lbfgs, mà kết quả đổi ở chữ số thập phân thứ ba khi đổi loại CPU: cùng mã, cùng dữ liệu, máy CPU
+    của Kaggle trùng tuyệt đối còn máy GPU lệch 0,0028. Với chúng chỉ đòi lệch dưới ``tolerance``,
+    nhỏ hơn nhiều so với nửa độ rộng CI bootstrap của Macro-F1 (khoảng 0,017 trên ``project_wise``).
+    """
+    keys = ["protocol", "split", "model", "seed"]
+    merged = committed.merge(rerun, on=keys, suffixes=("_old", "_new"), how="outer", indicator=True)
+    if (merged["_merge"] != "both").any():
+        raise ValueError("Baseline chạy lại thiếu hoặc thừa dòng so với kết quả đã commit")
+    merged["max_abs_diff"] = pd.concat([(merged[f"{m}_old"] - merged[f"{m}_new"]).abs()
+                                        for m in REPORTED_METRICS], axis=1).max(axis=1)
+    table = merged.groupby(["model", "protocol", "split"], as_index=False).max_abs_diff.max()
+    exact = table.model.isin(DETERMINISTIC_BASELINES)
+    if (table.loc[exact, "max_abs_diff"] > 0).any():
+        raise ValueError("majority hoặc random không trùng tuyệt đối:\n" + table[exact].to_string())
+    if (table.max_abs_diff > tolerance).any():
+        raise ValueError(f"Baseline token lệch quá {tolerance}:\n" + table.to_string())
+    return table
+
+
 def summarize(runs: pd.DataFrame, split: str = "test") -> pd.DataFrame:
     """Trung bình và độ lệch chuẩn tổng thể (ddof = 0, quy ước của đồ án) theo seed."""
     sub = runs[runs.split == split]
