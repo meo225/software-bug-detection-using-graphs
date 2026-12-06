@@ -1,0 +1,26 @@
+{
+  "revision": "863e43cbc0d90ba256f6ff59919bf61cba23a85a",
+  "n_boot": 2000,
+  "boot_seed": 0,
+  "on_kaggle": false,
+  "baselines_rerun": false,
+  "ablation_methods": [],
+  "methods": [
+    "majority",
+    "random",
+    "token_method",
+    "token_nodes",
+    "gcn_a_default",
+    "gcn_b_default",
+    "ggnn_a_default",
+    "ggnn_b_default",
+    "gcn_a_l1",
+    "gcn_b_l1",
+    "ggnn_b_l1",
+    "arm_c0",
+    "arm_p1",
+    "arm_p2",
+    "codebert_2",
+    "codebert_4"
+  ]
+}

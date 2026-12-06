@@ -1,0 +1,7 @@
+phương pháp,tham số,giây/lần,VRAM đỉnh (MB)
+GCN-B mặc định (4.1a),3346135,199,1897
+GCN-A mặc định (4.1a),3346135,112,889
+GGNN-B mặc định (4.1a),3494743,252,1989
+GGNN-A mặc định (4.1a),3494743,142,1130
+GCN-B L1 (4.1c),3329623,157,1431
+GCN-A tinh chỉnh L1 (4.1b),3329623,106,979
