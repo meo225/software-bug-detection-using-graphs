@@ -79,7 +79,7 @@ def test_evaluation_notebook_runs_end_to_end_on_committed_results(tmp_path):
     assert {"master_table.csv", "rq1_vs_baselines.csv", "rq2_graph_pairs.csv", "rq3_protocol_gap.csv",
             "rq4_groups.csv", "rq4_per_cwe.csv", "forest_macro_f1.png", "run_info.json"} <= produced
     master = pd.read_csv(tmp_path / "out" / "master_table.csv")
-    assert len(master) == 2 * len(syn.METHODS)
+    assert len(master) == 2 * (len(syn.METHODS) + len(syn.ablation_methods(ROOT)))
 
 
 def tiny_graph(sample_id: str, label: int, nodes: int = 5) -> dict:
