@@ -12,42 +12,42 @@ Hình \ref{fig:pipeline} minh họa quy trình. Khối chuẩn bị dữ liệu 
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
   font=\small,
-  step/.style={draw=boxblue, fill=boxfill, rounded corners=2pt, align=center, minimum width=3.4cm, minimum height=1.0cm, inner sep=3pt},
-  stepg/.style={step, draw=boxgreen, fill=boxgreenfill},
+  pstep/.style={draw=boxblue, fill=boxfill, rounded corners=2pt, align=center, minimum width=3.4cm, minimum height=1.0cm, inner sep=3pt},
+  pstepg/.style={pstep, draw=boxgreen, fill=boxgreenfill},
   arr/.style={-{Stealth[length=2mm]}, thick, draw=boxblue},
   grp/.style={draw=boxblue, dashed, rounded corners=4pt, inner sep=6pt},
   lbl/.style={font=\small\bfseries, text=boxblue, fill=white, inner sep=2pt}
 ]
 % Chuẩn bị dữ liệu
-\node[step] (d1) {DiverseVul\\330.492 hàm};
-\node[step, below=0.45cm of d1] (d2) {Chính sách nhãn\\9.077 hàm, 23 CWE};
-\node[step, below=0.45cm of d2] (d3) {Chia \pw{} và \sps{}\\gom nhóm chống rò rỉ};
-\node[step, below=0.45cm of d3] (d4) {Kiểm toán trùng lặp\\theo PrimeVul};
+\node[pstep] (d1) {DiverseVul\\330.492 hàm};
+\node[pstep, below=0.45cm of d1] (d2) {Chính sách nhãn\\9.077 hàm, 23 CWE};
+\node[pstep, below=0.45cm of d2] (d3) {Chia \pw{} và \sps{}\\gom nhóm chống rò rỉ};
+\node[pstep, below=0.45cm of d3] (d4) {Kiểm toán trùng lặp\\theo PrimeVul};
 \draw[arr] (d1) -- (d2); \draw[arr] (d2) -- (d3); \draw[arr] (d3) -- (d4);
 \node[grp, fit=(d1)(d4)] (g1) {};
 \node[lbl] at (g1.north) {Chuẩn bị dữ liệu};
 
 % Nhánh đồ thị
-\node[step, right=1.3cm of d1] (b1) {Trích Graph A, Graph B\\bằng Joern, 7.799 hàm};
-\node[step, below=0.45cm of b1] (b2) {Tiền xử lý tensor\\từ vựng chỉ fit trên train};
-\node[step, right=0.8cm of b1] (m1) {Baseline không đồ thị\\majority, random, TF-IDF};
-\node[step, below=0.45cm of m1] (m2) {GCN, GGNN\\tinh chỉnh một yếu tố};
-\node[step, below=0.45cm of m2] (m3) {Can thiệp từ bài báo\\CodeBERT init, loss thích nghi};
+\node[pstep, right=1.3cm of d1] (b1) {Trích Graph A, Graph B\\bằng Joern, 7.799 hàm};
+\node[pstep, below=0.45cm of b1] (b2) {Tiền xử lý tensor\\từ vựng chỉ fit trên train};
+\node[pstep, right=0.8cm of b1] (m1) {Baseline không đồ thị\\majority, random, TF-IDF};
+\node[pstep, below=0.45cm of m1] (m2) {GCN, GGNN\\tinh chỉnh một yếu tố};
+\node[pstep, below=0.45cm of m2] (m3) {Can thiệp từ bài báo\\CodeBERT init, loss thích nghi};
 \draw[arr] (b1) -- (b2); \draw[arr] (b2) -- (m2); \draw[arr] (m2) -- (m3);
 \node[grp, fit=(b1)(b2)(m1)(m3)] (g2) {};
 \node[lbl] at (g2.north) {Nhánh đồ thị};
 
 % Nhánh văn bản
-\node[stepg, below=2.6cm of b2] (t1) {Văn bản hàm gốc\\cùng 7.799 hàm, cùng split};
-\node[stepg, right=0.8cm of t1] (t2) {Tinh chỉnh CodeBERT\\2 đoạn và 4 đoạn 512 token};
+\node[pstepg, below=2.6cm of b2] (t1) {Văn bản hàm gốc\\cùng 7.799 hàm, cùng split};
+\node[pstepg, right=0.8cm of t1] (t2) {Tinh chỉnh CodeBERT\\2 đoạn và 4 đoạn 512 token};
 \draw[arr, draw=boxgreen] (t1) -- (t2);
 \node[grp, draw=boxgreen, fit=(t1)(t2)] (g3) {};
 \node[lbl, text=boxgreen] at (g3.north) {Nhánh văn bản};
 
 % Đánh giá
-\node[step, right=1.3cm of m1] (e1) {5.1 Tổng hợp\\RQ1 đến RQ4};
-\node[step, below=0.45cm of e1] (e2) {5.2 Phân tích lỗi\\họ CWE, nhiễu nhãn};
-\node[step, below=0.45cm of e2] (e3) {5.3 Loại bỏ\\từng loại cạnh};
+\node[pstep, right=1.3cm of m1] (e1) {5.1 Tổng hợp\\RQ1 đến RQ4};
+\node[pstep, below=0.45cm of e1] (e2) {5.2 Phân tích lỗi\\họ CWE, nhiễu nhãn};
+\node[pstep, below=0.45cm of e2] (e3) {5.3 Loại bỏ\\từng loại cạnh};
 \node[grp, fit=(e1)(e3)] (g4) {};
 \node[lbl] at (g4.north) {Đánh giá};
 
