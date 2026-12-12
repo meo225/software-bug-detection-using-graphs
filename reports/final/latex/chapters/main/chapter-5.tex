@@ -7,6 +7,10 @@
 
 \textbf{Vì sao thêm cạnh lại không giúp.} Nhóm chưa kiểm chứng được nguyên nhân, nhưng có ba khả năng. Thứ nhất, bỏ cạnh làm thay đổi đồng thời cấu trúc đồ thị và phạm vi lan truyền thông tin. Với hai bước lan truyền, cạnh CFG và DATA\_DEP nối các nút ở xa nhau, nên biểu diễn nút có thể bị làm mịn quá mức. Thứ hai, cấu hình L1 được chọn trên Graph B nên về nguyên tắc có lợi cho F0 chứ không phải A3, nghĩa là kết quả không nghiêng về phía chỉ AST do chọn cấu hình. Thứ ba, với nhãn có nhiễu và tập huấn luyện khoảng 6.000 hàm cho 23 lớp, mô hình có thêm cạnh có nhiều cách để khớp quá mức hơn. Quan sát rằng loss huấn luyện giảm rất nhanh trong khi Macro-F1 validation dao động quanh 0,03 đến 0,06 phù hợp với khả năng này.
 
+\textbf{GNN chủ yếu học được phân bố lớp.} Phân tích lỗi ở Mục \ref{sec:erroranalysis} bổ sung bằng chứng cho nhận định trên. Top-5 của GGNN bằng đúng mốc đoán theo tần suất lớp, xác suất dự đoán không liên quan đến khả năng đúng, và dự đoán bị dồn về một vài lớp lớn như CWE-787 và CWE-20. Lỗi của GGNN gần như độc lập với lỗi của baseline token, và baseline đúng ở hơn ba lần số mẫu mà chỉ GGNN đúng. Nếu khó khăn chủ yếu đến từ nhãn sai hay thiếu ngữ cảnh, hai mô hình lẽ ra phải cùng sai trên những mẫu đó. Kết quả này vì vậy chỉ về phía biểu diễn và mô hình đồ thị hơn là về phía dữ liệu, dù nhiễu nhãn chắc chắn vẫn đặt ra một trần cho mọi mô hình.
+
+\textbf{Một phần lỗi đến từ chính hệ thống nhãn.} Ba cặp nhầm nhiều nhất là giữa CWE-787, CWE-125 và CWE-119, trong khi CWE-119 là mục cha của hai mã còn lại. Với cách gán nhãn của DiverseVul, cùng một kiểu lỗi ghi ngoài vùng đệm có thể mang mã cha hoặc mã con tùy người viết CVE. Phân loại phân cấp hoặc gộp các mã cha con là một hướng hợp lý để giảm loại lỗi này.
+
 \textbf{Cách chia dữ liệu quyết định kết luận.} Điểm trên \sps{} cao hơn tới 2,2 lần và thứ tự các mô hình cũng thay đổi. Trên \sps{}, baseline token\_method vượt CodeBERT, trong khi trên \pw{} hai mô hình gần ngang nhau. Nếu chỉ đánh giá trên \sps{}, người đọc có thể kết luận sai về độ mạnh tương đối của các phương pháp.
 
 \textbf{Phương pháp đánh giá ảnh hưởng đến kết luận.} Bất định do tập kiểm thử lớn gấp 4 đến 7 lần bất định do seed, và bất định do phiên chạy cũng ngang các chênh lệch giữa GNN. Khi bổ sung khoảng tin cậy, một số kết luận từng được đưa ra ở giai đoạn trước đã phải hạ mức. Ví dụ CodeBERT từng được xem là vượt token\_method một cách rõ ràng, và GCN-B L1 từng được xem là tín hiệu dương cho Graph B. Cả hai đều không đứng vững khi có khoảng tin cậy. Nhóm cho rằng đây là một bài học có giá trị độc lập với kết quả mô hình.
@@ -19,7 +23,7 @@ Số liệu của đồ án không so trực tiếp được với các bài bá
 
 \textbf{Tính hợp lệ nội tại.}
 \begin{itemize}
-  \item Nhãn của DiverseVul có nhiễu. Theo tác giả bộ dữ liệu, chỉ khoảng 60\% nhãn được xác nhận đúng. Kết quả kiểm tra nhãn của nhóm \cho. Nếu nhiễu ở mức này, trần thực tế của bài toán thấp hơn nhiều so với 1.
+  \item Nhãn của DiverseVul có nhiễu. Theo tác giả bộ dữ liệu, chỉ khoảng 60\% nhãn được xác nhận đúng. Phần kiểm tra thủ công 50 nhãn của nhóm \cho[chưa được hoàn tất], nên mức nhiễu trên dữ liệu của nhóm chưa được đo trực tiếp. Nếu nhiễu ở mức này, trần thực tế của bài toán thấp hơn nhiều so với 1.
   \item Khoảng tin cậy của các thí nghiệm giai đoạn đầu chỉ dựa trên seed 42, vì khi đó chỉ ma trận nhầm lẫn của seed đầu tiên được lưu. Một số kết luận ``không phân biệt được'' hay ``yếu'' giữa các GNN có thể trở thành ``vững'' nếu có dự đoán từng mẫu. Các kết luận ``vững'' của RQ1 không bị ảnh hưởng, vì bootstrap độc lập chỉ có thể làm khoảng tin cậy rộng hơn.
   \item Ba seed là ít, độ lệch chuẩn theo seed chỉ là ước lượng thô.
   \item Kết quả huấn luyện trên GPU không hoàn toàn tất định giữa các phiên. Các so sánh giữa những thí nghiệm chạy ở phiên khác nhau mang thêm nguồn nhiễu này.

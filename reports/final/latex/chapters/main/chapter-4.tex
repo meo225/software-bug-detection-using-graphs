@@ -197,6 +197,7 @@ Các quan sát chính:
 \textbf{Trả lời RQ1.} Trên cách chia chống rò rỉ của đồ án, biểu diễn đồ thị không cải thiện phân loại CWE so với baseline token. Mô hình văn bản tiền huấn luyện chỉ bắt kịp baseline token trên \pw{}.
 
 \section{RQ2: cạnh ngữ nghĩa so với chỉ AST}
+\label{sec:rq2}
 
 \subsection{Các cặp Graph A và Graph B của nhóm thí nghiệm đầu}
 
@@ -365,21 +366,146 @@ Hình \ref{fig:percwe} cho F1 của từng CWE với năm mô hình đại diệ
   \label{fig:percwe}
 \end{figure}
 
-\subsection{Phân tích lỗi và nhiễu nhãn}
+\subsection{Phân tích lỗi}
 \label{sec:erroranalysis}
 
-Phần này trình bày kết quả của phân tích lỗi đã thiết kế ở Mục \ref{sec:erroranalysis-design}, dựa trên dự đoán từng mẫu của GGNN-B cấu hình L1 và baseline token\_nodes.
+Mục này trình bày kết quả phân tích lỗi đã thiết kế ở Mục \ref{sec:erroranalysis-design}. GGNN-B cấu hình L1 được huấn luyện lại với ba seed để lưu dự đoán từng mẫu, và baseline token\_nodes được chạy lại cùng phiên làm đối chứng. Lần chạy lại GGNN-B L1 đạt Macro-F1 0,0648 $\pm$ 0,0075 trên \pw{} và 0,0952 $\pm$ 0,0111 trên \sps{}. Như vậy cùng một cấu hình đã có bốn phiên chạy cho kết quả \pw{} lần lượt là 0,0579, 0,0520, 0,0653 và 0,0648, nhất quán với nhận định về bất định do phiên chạy ở Mục \ref{sec:uncertainty}. Baseline chạy lại trên GPU khớp kết quả gốc, lệch lớn nhất 0,0028 ở token\_nodes. Trừ khi ghi khác, số liệu dưới đây là của tập kiểm thử \pw{} và ``GGNN đúng'' nghĩa là đúng ở ít nhất hai trong ba seed.
 
-\textbf{Độ tự tin và top-k.} Sai số hiệu chỉnh kỳ vọng của GGNN-B là \cho. Accuracy top-1, top-3 và top-5 lần lượt là \cho.
+\subsubsection{Độ tự tin và thứ hạng của nhãn đúng}
 
-\textbf{Độ ổn định của lỗi.} Tỷ lệ mẫu kiểm thử mà GGNN-B sai ở cả ba seed là \cho. Mức trùng giữa lỗi của GGNN-B và lỗi của token\_nodes là \cho.
+\begin{table}[!ht]
+\centering
+\caption{Tổng quan dự đoán của GGNN-B L1 so với baseline token\_nodes}
+\label{tab:ea-overview}
+\small
+\begin{tabular}{l ccccc c}
+\toprule
+\headrow & \multicolumn{5}{c}{\textbf{GGNN-B L1}} & \textbf{token\_nodes} \\
+\headrow \textbf{Kịch bản} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{Top-3} & \textbf{Top-5} & \textbf{ECE} & \textbf{Accuracy} \\
+\midrule
+\pw{} & 0,117 & 0,065 & 0,326 & 0,492 & 0,339 & 0,165 \\
+\rowcolor{rowgray} \sps{} & 0,146 & 0,095 & 0,353 & 0,518 & 0,527 & 0,199 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\textbf{Kích thước đồ thị.} Accuracy theo năm khoảng phân vị số nút, số cạnh và tỷ lệ cạnh DATA\_DEP \cho. Mỗi khoảng có khoảng 190 mẫu, nên chênh lệch accuracy dưới khoảng 0,06 giữa hai khoảng nằm trong dao động lấy mẫu.
+Bảng \ref{tab:ea-overview} cho thấy hai điều. Thứ nhất, \textbf{top-k của GGNN gần như không hơn việc đoán theo tần suất lớp}. Nếu luôn xếp hạng các lớp theo số mẫu huấn luyện, nhãn đúng nằm trong 3 lớp đầu ở 25,7\% và trong 5 lớp đầu ở 49,1\% số mẫu kiểm thử \pw{}. GGNN đạt top-3 là 32,6\%, chỉ cao hơn mốc này khoảng 7 điểm phần trăm, còn top-5 là 49,2\%, bằng đúng mốc tần suất. Như vậy phần lớn khả năng ``đặt nhãn đúng lên gần đầu'' của mô hình đến từ việc học phân bố lớp chứ không phải từ đặc điểm của từng hàm.
 
-\textbf{Nhầm lẫn trong cùng họ CWE.} Tỷ lệ lỗi rơi vào cùng họ so với mức kỳ vọng, tức chỉ số lift, là \cho. Các cặp nhầm lẫn thường gặp nhất \cho.
+Thứ hai, \textbf{xác suất dự đoán không dùng được làm độ tin cậy}. Sai số hiệu chỉnh kỳ vọng là 0,339 trên \pw{} và 0,527 trên \sps{}. Hình \ref{fig:calibration} cho thấy tỷ lệ đúng gần như phẳng ở mức 0,09 đến 0,18 dù xác suất của lớp dự đoán tăng từ 0,2 lên 0,95. Nói cách khác, khi mô hình rất tự tin, nó cũng không đúng thường xuyên hơn khi ít tự tin. Đây là dấu hiệu của khớp quá mức, phù hợp với quan sát loss huấn luyện giảm nhanh trong khi Macro-F1 validation không tăng. Hệ quả thực tế là nếu dùng mô hình này để hỗ trợ phân tích, không thể dựa vào xác suất để lọc những dự đoán đáng tin.
 
-\textbf{Các yếu tố theo lớp.} Tương quan Spearman giữa F1 theo CWE với số mẫu huấn luyện, mức tập trung theo dự án và tỷ lệ mẫu bị loại khi trích đồ thị \cho. Với 23 điểm dữ liệu, các hệ số này chỉ nên đọc theo chiều và độ lớn thô.
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.55\textwidth]{graphics/results/calibration.png}
+  \caption{Biểu đồ hiệu chỉnh của GGNN-B L1 trên tập kiểm thử \pw{}, gộp ba seed. Con số cạnh mỗi điểm là số dự đoán trong khoảng}
+  \label{fig:calibration}
+\end{figure}
 
-\textbf{Kiểm tra nhãn thủ công.} Trên 50 mẫu được rút ngẫu nhiên từ tập kiểm thử \pw{}, thuộc 16 CWE và 17 dự án, tỷ lệ nhãn đúng là \cho, kèm khoảng tin cậy Wilson 95\%. Với 50 mẫu, khoảng tin cậy rộng khoảng $\pm$14 điểm phần trăm, chỉ đủ để phân biệt mức khoảng 60\% như bài DiverseVul báo cáo với mức khoảng 90\%. Trong quá trình tạo bảng kiểm tra, nhóm ghi nhận ít nhất một mẫu có thông điệp commit nói về sửa mã xử lý focus giao diện nhưng mang nhãn CWE-20. Đây chỉ là quan sát, chưa phải kết quả.
+\subsubsection{Lỗi có ổn định và có trùng với baseline không}
 
-\textbf{Trả lời RQ4.} Kích thước lớp quyết định phần lớn kết quả, đặc biệt với GNN. Nhóm đuôi gồm 12 CWE không có mô hình nào vượt 0,07 F1. Các lớp có dấu hiệu từ vựng rõ như CWE-22 và CWE-59 được mô hình đọc token nhận ra tốt hơn hẳn, còn lớp số học CWE-189 và CWE-369 là chỗ duy nhất GNN nhỉnh hơn. Vai trò của nhiễu nhãn và lỗi trích xuất đồ thị \cho.
+Trong 936 mẫu kiểm thử \pw{}, GGNN sai ở cả ba seed với 684 mẫu, tức 73,1\%, và chỉ đúng ở cả ba seed với 13 mẫu, tức 1,4\%. Phần lớn lỗi vì thế là lỗi hệ thống chứ không phải do may rủi của một lần huấn luyện.
+
+Câu hỏi tiếp theo là các mẫu GGNN sai có phải là mẫu ``khó'' với mọi mô hình không. Nếu đúng như vậy, GGNN và token\_nodes sẽ cùng sai trên một tập mẫu nhiều hơn mức kỳ vọng khi hai mô hình độc lập. Thực tế, tỷ lệ cả hai cùng sai là 79,5\% so với mức kỳ vọng 77,9\%, tức lift chỉ 1,02 trên \pw{} và 1,06 trên \sps{}. Lỗi của hai mô hình gần như độc lập. Đồng thời, tỷ lệ mẫu chỉ token\_nodes đúng là 13,8\%, gấp hơn ba lần tỷ lệ chỉ GGNN đúng là 4,1\%. Kết quả này cho thấy phần lớn lỗi của GGNN \textbf{không thể quy cho bản thân mẫu}, chẳng hạn nhãn sai hay thiếu ngữ cảnh, vì baseline đọc cùng hàm vẫn đúng ở nhiều mẫu trong số đó. Lỗi chủ yếu nằm ở cách biểu diễn đồ thị và mô hình.
+
+\subsubsection{Kích thước đồ thị và loại cạnh}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\textwidth]{graphics/results/accuracy_by_size.png}
+  \caption{Accuracy của GGNN-B L1 và token\_nodes theo năm khoảng phân vị của số nút, số cạnh và tỷ lệ cạnh DATA\_DEP, tập kiểm thử \pw{}}
+  \label{fig:accsize}
+\end{figure}
+
+Hình \ref{fig:accsize} chia 936 mẫu thành năm khoảng phân vị, mỗi khoảng khoảng 187 mẫu. Với số mẫu này, chênh lệch accuracy dưới khoảng 0,06 nằm trong dao động lấy mẫu. Có ba quan sát:
+\begin{itemize}
+  \item \textbf{Đồ thị lớn không khó hơn với GGNN.} Accuracy của GGNN thấp nhất ở khoảng 97 đến 195 nút với 0,022 và cao nhất ở khoảng lớn nhất với 0,097. Đồ thị bị gắn cờ quá lớn có accuracy 0,098, cao hơn 0,059 của phần còn lại. Tương quan Spearman giữa kích thước và xác suất của nhãn đúng chỉ khoảng 0,11. Giả thuyết ban đầu rằng đồ thị lớn gây khó cho GNN không được ủng hộ.
+  \item \textbf{Baseline token có xu hướng ngược lại.} Accuracy của token\_nodes giảm từ 0,230 ở nhóm hàm nhỏ nhất xuống 0,134 ở nhóm lớn nhất. Ở nhóm đồ thị quá lớn, khoảng cách giữa hai mô hình thu hẹp còn 0,128 so với 0,098. Một cách giải thích là hàm nhỏ chứa ít token nên túi token tận dụng được những từ khóa đặc trưng, còn với hàm lớn tín hiệu từ vựng bị pha loãng. Nhóm chưa kiểm chứng giải thích này.
+  \item \textbf{Tỷ lệ cạnh DATA\_DEP không có quan hệ rõ với accuracy}, phù hợp với kết quả loại bỏ cạnh ở Mục \ref{sec:rq2}.
+\end{itemize}
+Cần lưu ý rằng kích thước hàm tương quan với lớp CWE, nên các quan sát trên có thể bị nhiễu bởi phân bố lớp trong từng khoảng.
+
+\subsubsection{Nhầm lẫn theo họ CWE}
+
+Bảng \ref{tab:family} so tỷ lệ lỗi rơi vào cùng họ với tỷ lệ kỳ vọng khi dự đoán độc lập với nhãn thật nhưng giữ nguyên phân bố lớp dự đoán.
+
+\begin{table}[!ht]
+\centering
+\caption{Tỷ lệ lỗi rơi vào cùng họ CWE so với mức kỳ vọng, tập kiểm thử \pw{} gộp ba seed}
+\label{tab:family}
+\small
+\rowcolors{2}{white}{rowgray}
+\begin{tabular}{l l r c c c}
+\toprule
+\headrow \textbf{Mô hình} & \textbf{Cách gom} & \textbf{Số lỗi} & \textbf{Quan sát} & \textbf{Kỳ vọng} & \textbf{Lift} \\
+\midrule
+GGNN-B L1 & 7 họ & 2.480 & 0,186 & 0,157 & 1,19 \\
+GGNN-B L1 & bộ nhớ và khác & 2.480 & 0,459 & 0,461 & 1,00 \\
+token\_nodes & 7 họ & 782 & 0,235 & 0,183 & 1,29 \\
+token\_nodes & bộ nhớ và khác & 782 & 0,503 & 0,470 & 1,07 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.75\textwidth]{graphics/results/family_matrix.png}
+  \caption{Ma trận nhầm lẫn theo bảy họ CWE của GGNN-B L1, chuẩn hóa theo hàng}
+  \label{fig:familymatrix}
+\end{figure}
+
+Lift của GGNN với bảy họ là 1,19, nghĩa là lỗi rơi vào cùng họ nhiều hơn ngẫu nhiên một chút. Nhưng chỉ 18,6\% lỗi nằm trong cùng họ, còn hơn 80\% là nhầm sang họ khác. Khi gom thô thành hai nhóm bộ nhớ và không phải bộ nhớ, lift của GGNN bằng 1,00, tức mô hình hoàn toàn không phân biệt được lỗi bộ nhớ với các lỗi khác. Baseline token có lift cao hơn ở cả hai cách gom, với 1,29 và 1,07.
+
+Các cặp nhầm nhiều nhất phù hợp với cấu trúc của CWE. Ba cặp nhầm hàng đầu đều nằm trong họ bộ đệm: CWE-787 bị đoán thành CWE-119 trong 20,8\% số mẫu CWE-787 và thành CWE-125 trong 18,9\%. CWE-119 là mục cha của CWE-787 và CWE-125 trong cây CWE, nên một phần lỗi này phản ánh sự chồng lấn của chính hệ thống nhãn chứ không chỉ là lỗi của mô hình. Phần lớn các cặp còn lại nhầm sang những lớp lớn như CWE-20 và CWE-787. Hình \ref{fig:familymatrix} cho thấy cột họ bộ đệm và cột họ kiểm tra đầu vào nhận một phần lớn dự đoán từ mọi họ thật. Ví dụ 46\% mẫu thuộc họ số học bị đoán sang họ bộ đệm. Mô hình có xu hướng dồn dự đoán về một vài lớp lớn.
+
+\subsubsection{Các yếu tố theo lớp và theo dự án}
+
+\begin{table}[!ht]
+\centering
+\caption{Tương quan Spearman giữa F1 theo CWE và các yếu tố, 23 CWE, tập kiểm thử \pw{}}
+\label{tab:percwecorr}
+\small
+\rowcolors{2}{white}{rowgray}
+\begin{tabular}{l cc}
+\toprule
+\headrow \textbf{Yếu tố} & \textbf{F1 GGNN-B L1} & \textbf{F1 token\_nodes} \\
+\midrule
+Số mẫu huấn luyện & \textbf{0,578} & \textbf{0,468} \\
+Số dự án trong tập huấn luyện & \textbf{0,598} & \textbf{0,538} \\
+Tỷ lệ mẫu của dự án lớn nhất & $-0,273$ & $-0,360$ \\
+Tỷ lệ mẫu bị loại khi trích đồ thị & $-0,213$ & $-0,169$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Với 23 điểm dữ liệu, hệ số Spearman chỉ có ý nghĩa ở mức 5\% khi trị tuyệt đối khoảng từ 0,41 trở lên. Bảng \ref{tab:percwecorr} cho thấy số mẫu huấn luyện và số dự án là hai yếu tố có tương quan rõ với F1, và GNN phụ thuộc vào chúng nhiều hơn baseline token. Hai yếu tố này cũng tương quan mạnh với nhau, nên không tách được lớp khó vì ít mẫu hay vì ít dự án. Mức tập trung theo dự án và tỷ lệ mẫu bị loại khi trích đồ thị có tương quan âm đúng chiều dự đoán nhưng chưa có ý nghĩa thống kê. Như vậy chưa có bằng chứng rằng các lớp mất nhiều mẫu ở bước trích đồ thị bị thiệt thêm ngoài ảnh hưởng của việc có ít mẫu.
+
+Theo dự án, accuracy dao động rất mạnh. Với libxml2, dự án có 124 mẫu kiểm thử, GGNN chỉ đúng 3,2\% trong khi token\_nodes đúng 33,1\%. Với FFmpeg, hai con số là 2,2\% và 12,9\%. Ở một số dự án nhỏ hơn như libjpeg-turbo và libvncserver, GGNN lại đúng nhiều hơn. Điều này cho thấy độ khó phụ thuộc nhiều vào dự án, và một phần chênh lệch giữa hai mô hình tập trung ở vài dự án lớn của tập kiểm thử.
+
+\subsubsection{Nhãn yếu ở mức commit}
+
+DiverseVul gán nhãn có lỗ hổng cho mọi hàm bị sửa trong commit vá lỗi. Nếu commit sửa nhiều hàm chứa nhiều hàm chỉ được sửa cho nhất quán, accuracy sẽ giảm khi số hàm cùng commit tăng. Bảng \ref{tab:commitsize} không cho thấy xu hướng này. Cả hai mô hình đều đạt accuracy cao nhất ở nhóm commit có từ 10 hàm trở lên. Một khả năng là các commit lớn thường thuộc những dự án và lớp CWE có nhiều mẫu, nên dễ dự đoán hơn. Phép đo gián tiếp này vì vậy không xác nhận cũng không bác bỏ ảnh hưởng của nhãn yếu.
+
+\begin{table}[!ht]
+\centering
+\caption{Accuracy theo số hàm bị sửa trong cùng commit, tập kiểm thử \pw{}}
+\label{tab:commitsize}
+\small
+\rowcolors{2}{white}{rowgray}
+\begin{tabular}{l r cc}
+\toprule
+\headrow \textbf{Số hàm cùng commit} & \textbf{Số mẫu} & \textbf{GGNN-B L1} & \textbf{token\_nodes} \\
+\midrule
+1 & 343 & 0,070 & 0,163 \\
+2 đến 3 & 260 & 0,039 & 0,112 \\
+4 đến 9 & 208 & 0,063 & 0,202 \\
+Từ 10 trở lên & 125 & 0,128 & 0,216 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Kiểm tra nhãn thủ công}
+
+Nhóm đã rút ngẫu nhiên 50 mẫu từ tập kiểm thử \pw{}, thuộc 16 CWE và 17 dự án, trước khi có dự đoán và chuẩn bị đầy đủ mã nguồn, CVE, đường dẫn commit cùng thông điệp commit cho từng mẫu. Trên 50 mẫu này, GGNN đúng 4\% và token\_nodes đúng 18\%. Phần đánh giá thủ công từng nhãn \cho[chưa được hoàn tất], nên báo cáo chưa có ước lượng riêng về tỷ lệ nhãn đúng trên dữ liệu của nhóm. Trong quá trình tạo bảng, nhóm ghi nhận ít nhất một mẫu của gdk-pixbuf có thông điệp commit nói về sửa mã xử lý focus nhưng mang nhãn CWE-20. Đây chỉ là một quan sát đơn lẻ. Về mức nhiễu chung, báo cáo dựa vào con số khoảng 60\% nhãn đúng của bài DiverseVul.
+
+\subsubsection{Trả lời RQ4}
+
+Kích thước lớp và số dự án quyết định phần lớn kết quả theo lớp, đặc biệt với GNN. Nhóm đuôi gồm 12 CWE không có mô hình nào vượt 0,07 F1. Các lớp có dấu hiệu từ vựng rõ như CWE-22 và CWE-59 được mô hình đọc token nhận ra tốt hơn hẳn, còn lớp số học CWE-189 và CWE-369 là chỗ duy nhất GNN nhỉnh hơn. Mức tập trung theo dự án và tỷ lệ mẫu bị loại khi trích đồ thị có ảnh hưởng đúng chiều nhưng chưa đủ ý nghĩa thống kê. Phân tích lỗi cho thấy lỗi của GGNN mang tính hệ thống, gần như độc lập với lỗi của baseline token và không tập trung ở đồ thị lớn. Mô hình chủ yếu học được phân bố lớp, xác suất dự đoán không phản ánh độ tin cậy, và nhầm lẫn trong họ bộ đệm một phần bắt nguồn từ cấu trúc chồng lấn của chính các mã CWE. Ảnh hưởng định lượng của nhiễu nhãn chưa đo được trực tiếp vì phần kiểm tra thủ công chưa hoàn tất.

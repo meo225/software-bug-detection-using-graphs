@@ -4,7 +4,7 @@ Mã: `src/evaluation/error_analysis.py`, `scripts/sample_label_audit.py`, notebo
 Notebook: [5_2_error_analysis.ipynb](../../notebooks/5_2_error_analysis.ipynb).
 Kết quả: [5_2_results/](5_2_results/).
 
-> **Trạng thái.** Báo cáo này mới chốt **thiết kế** và **bảng kiểm tra nhãn 50 mẫu**. Lần chạy Kaggle đầu tiên dừng ở bước so baseline (xem mục 1); notebook đã được sửa và cần chạy lại. Mục kết quả để trống cho tới khi notebook chạy xong trên Kaggle GPU. Phần kiểm tra nhãn cần người điền bảng. Không có con số nào dưới đây là ước lượng.
+> **Trạng thái.** Notebook đã chạy xong trên Kaggle GPU T4 ở commit `faa075ab0e07`. Bản đã chạy: [5_2_error_analysis_run.ipynb](5_2_error_analysis_run.ipynb). Kết quả: [5_2_results/](5_2_results/). Phần kiểm tra nhãn 50 mẫu **chưa được điền** (0/50), nên chưa có ước lượng tỷ lệ nhãn đúng.
 
 ## 1. Mô hình được phân tích và lý do
 
@@ -75,12 +75,25 @@ Bài DiverseVul tự kiểm tra 50 mẫu và báo khoảng 60% nhãn đúng. Nh�
 
 ## 4. Kết quả
 
-Chờ chạy notebook trên Kaggle. Các tệp sẽ có trong `results_5_2/` và `figures_5_2/`, gồm:
+Số liệu của test `project_wise` trừ khi ghi khác. "GGNN đúng" là đúng ở ít nhất 2 trong 3 seed.
 
-- `overview.csv`, `calibration.png`, `overlap_gnn_token.csv`
-- `accuracy_by_size.csv`, `top_confusion_pairs.csv`, `family_confusion.csv`, `family_matrix.png`
-- `per_cwe_factors.csv`, `per_cwe_correlations.csv`, `accuracy_by_commit_size.csv`
-- `label_audit_summary.csv`, sau khi bảng 50 mẫu được điền
+**Tái lập.** GGNN-B L1 đạt Macro-F1 0,0648 ± 0,0075 (`project_wise`) và 0,0952 ± 0,0111 (`seen_project`). Đây là phiên thứ tư của cùng cấu hình: 0,0579, 0,0520, 0,0653, 0,0648. Baseline chạy lại lệch lớn nhất 0,0028 (token_nodes), dưới ngưỡng 0,01.
+
+| Câu hỏi | Kết quả | Đọc thế nào |
+| :--- | :--- | :--- |
+| Top-k | top-3 0,326, top-5 0,492 | Mốc đoán theo tần suất lớp train: top-3 0,257, top-5 0,491. Top-5 của GGNN bằng đúng mốc này |
+| Độ tin cậy | ECE 0,339 (`project_wise`), 0,527 (`seen_project`) | Tỷ lệ đúng phẳng ở 0,09 đến 0,18 dù xác suất tăng từ 0,2 lên 0,95. Xác suất không dùng được làm độ tin cậy |
+| Lỗi ổn định | Sai cả 3 seed: 684/936 (73,1%). Đúng cả 3 seed: 13 (1,4%) | Lỗi mang tính hệ thống |
+| Trùng lỗi với token | Cả hai sai 0,795, kỳ vọng nếu độc lập 0,779, lift 1,02 | Lỗi gần như độc lập. Chỉ token đúng 13,8%, chỉ GGNN đúng 4,1%. Lỗi của GGNN không quy được cho bản thân mẫu |
+| Kích thước graph | GGNN thấp nhất 0,022 (97 đến 195 node), cao nhất 0,097 (trên 672 node). Graph quá lớn 0,098 so với 0,059 | Graph lớn không khó hơn với GGNN. Token đi ngược lại: 0,230 xuống 0,134. Spearman kích thước với p_true khoảng 0,11 |
+| Họ CWE | 18,6% lỗi trong cùng họ, kỳ vọng 15,7%, lift 1,19. Gom bộ nhớ và khác: lift 1,00 | GGNN không tách được lỗi bộ nhớ khỏi lỗi khác. Token lift 1,29 và 1,07 |
+| Cặp nhầm | CWE-787 → 119 (20,8% mẫu 787), 787 → 125 (18,9%) | CWE-119 là cha của 787, 125: một phần lỗi do chồng lấn nhãn. Còn lại dồn về lớp lớn CWE-20, CWE-787 |
+| Theo CWE | Spearman F1 với train_n 0,578, số project 0,598, top_project_share −0,273, tỷ lệ bị loại ở 3.3 −0,213 | Chỉ hai yếu tố đầu vượt ngưỡng ý nghĩa khoảng 0,41 |
+| Theo project | libxml2: GGNN 0,032, token 0,331. FFmpeg: 0,022 và 0,129 | Độ khó phụ thuộc mạnh vào project |
+| Nhãn yếu | Accuracy theo số hàm cùng commit 1 / 2-3 / 4-9 / ≥10: GGNN 0,070 / 0,039 / 0,063 / 0,128 | Không giảm theo kích thước commit. Phép đo gián tiếp không xác nhận cũng không bác bỏ |
+| Kiểm tra nhãn | 0/50 dòng đã điền. Trên 50 mẫu: GGNN đúng 4%, token đúng 18% | Chưa có ước lượng |
+
+Kết luận: GGNN-B L1 chủ yếu học được phân bố lớp. Lỗi của nó mang tính hệ thống, gần như độc lập với lỗi của baseline token và không tập trung ở graph lớn, nên nguyên nhân chính nằm ở biểu diễn và mô hình graph hơn là ở bản thân mẫu.
 
 ## 5. Giới hạn đã biết trước
 

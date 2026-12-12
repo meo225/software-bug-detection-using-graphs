@@ -1,0 +1,3 @@
+protocol,n test,GGNN accuracy,GGNN Macro-F1,GGNN top-3,GGNN top-5,GGNN ECE,token_nodes accuracy
+project_wise,936,0.1168,0.0648,0.3259,0.4922,0.3386,0.1645
+seen_project,763,0.1464,0.0952,0.3526,0.5177,0.5273,0.1992

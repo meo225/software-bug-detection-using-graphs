@@ -1,0 +1,15 @@
+project,n,gnn,token
+openssl,168,0.095,0.113
+libxml2,124,0.032,0.331
+gpac,96,0.073,0.25
+FFmpeg,93,0.022,0.129
+ghostpdl,61,0.033,0.197
+redis,61,0.18,0.246
+krb5,41,0.049,0.049
+gdk-pixbuf,40,0.025,0.025
+libvncserver,39,0.077,0.026
+gnutls,33,0.0,0.091
+libjpeg-turbo,30,0.2,0.1
+gimp,28,0.036,0.107
+openexr,20,0.05,0.3
+wget,20,0.05,0.05

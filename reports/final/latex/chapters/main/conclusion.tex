@@ -9,7 +9,7 @@
   \item \textbf{RQ1.} Biểu diễn đồ thị không cải thiện phân loại CWE so với baseline token trên cách chia của đồ án. Cả 14 biến thể GNN thấp hơn baseline TF-IDF trên token của mọi nút, trong đó 27 trên 28 phép so ở mức vững. Mô hình văn bản CodeBERT chỉ ngang baseline này trên \pw{}.
   \item \textbf{RQ2.} Không có bằng chứng cạnh luồng điều khiển và phụ thuộc dữ liệu giúp ích. Thí nghiệm loại bỏ cạnh trong cùng phiên cho thấy chỉ AST còn tốt hơn đủ ba loại cạnh trên \sps{}, trong khi chi phí tăng rõ rệt.
   \item \textbf{RQ3.} Đánh giá trên dự án đã thấy làm điểm tăng từ 1,35 đến khoảng 2,2 lần, nên kết quả trên cách chia ngẫu nhiên không phản ánh khả năng tổng quát sang dự án mới.
-  \item \textbf{RQ4.} Kích thước lớp quyết định phần lớn kết quả. Các lớp có dấu hiệu từ vựng rõ được mô hình đọc token nhận ra tốt hơn, còn lớp lỗi số học là chỗ duy nhất GNN nhỉnh hơn. Vai trò của nhiễu nhãn \cho.
+  \item \textbf{RQ4.} Kích thước lớp quyết định phần lớn kết quả. Các lớp có dấu hiệu từ vựng rõ được mô hình đọc token nhận ra tốt hơn, còn lớp lỗi số học là chỗ duy nhất GNN nhỉnh hơn. Lỗi của GNN mang tính hệ thống, gần như độc lập với lỗi của baseline token, và mô hình chủ yếu học được phân bố lớp. Ảnh hưởng của nhiễu nhãn chưa đo trực tiếp được.
 \end{itemize}
 
 Về phương pháp, đồ án cho thấy với tập kiểm thử cỡ vài trăm mẫu và nhiều lớp hiếm, kết luận so sánh cần dựa trên khoảng tin cậy theo mẫu kiểm thử và chạy nhóm đối chứng trong cùng phiên, không thể chỉ dựa vào độ lệch chuẩn qua seed.
