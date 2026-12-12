@@ -1,0 +1,42 @@
+\chapter*{\centering\Large{Mở đầu}}
+\addcontentsline{toc}{chapter}{Mở đầu}
+
+\section*{Lý do chọn đề tài}
+
+Lỗ hổng trong phần mềm viết bằng C/C++ vẫn là nguồn gốc của nhiều sự cố an ninh, đặc biệt là các lỗi liên quan đến bộ nhớ như ghi ngoài vùng đệm hay sử dụng con trỏ sau khi giải phóng. Danh mục Common Weakness Enumeration của MITRE \cite{mitre_cwe} cung cấp một hệ thống mã chung để mô tả các loại điểm yếu này. Khi một hàm đã được xác định là có vấn đề, việc biết điểm yếu thuộc loại CWE nào giúp người phân tích chọn cách khắc phục và đánh giá mức độ ảnh hưởng nhanh hơn.
+
+Từ khoảng năm 2019, nhiều nghiên cứu áp dụng học sâu để phát hiện lỗ hổng tự động. Một hướng phổ biến là biểu diễn hàm dưới dạng đồ thị gồm cây cú pháp, luồng điều khiển và phụ thuộc dữ liệu, sau đó dùng mạng nơ-ron đồ thị để phân loại, tiêu biểu là Devign \cite{zhou2019devign} và ReVeal \cite{chakraborty2022reveal}. Lập luận của hướng này là cấu trúc chương trình chứa thông tin mà chuỗi token không thể hiện trực tiếp. Tuy nhiên, các nghiên cứu đánh giá lại gần đây cho thấy điểm số của nhiều mô hình giảm mạnh khi dữ liệu được làm sạch và chia theo cách sát thực tế hơn \cite{ding2025primevul,chakraborty2024revisiting}. Các nghiên cứu đồ thị chủ yếu giải bài toán nhị phân, còn các nghiên cứu phân loại loại lỗ hổng lại thường dựa trên mô hình văn bản \cite{ji2024contrastive}. Vì vậy câu hỏi đồ thị có giúp ích cho phân loại CWE trong điều kiện đánh giá nghiêm ngặt hay không vẫn chưa có câu trả lời rõ ràng.
+
+Đề tài được chọn để tìm hiểu hướng phát hiện lỗi phần mềm bằng đồ thị một cách có kiểm chứng. Thay vì đề xuất một mô hình mới, nhóm đặt các mô hình đồ thị cạnh những baseline đơn giản và một mô hình văn bản mạnh trên cùng dữ liệu, cùng cách chia, rồi đo xem phần đóng góp riêng của đồ thị là bao nhiêu.
+
+\section*{Mục tiêu của đề tài}
+
+Đề tài có ba mục tiêu cụ thể:
+\begin{itemize}
+  \item Xây dựng một quy trình đầy đủ từ mã nguồn hàm C/C++ đến dự đoán nhãn CWE, gồm chọn nhãn, chia dữ liệu chống rò rỉ, trích xuất đồ thị bằng Joern, tiền xử lý và huấn luyện mô hình.
+  \item So sánh có kiểm soát giữa mô hình đồ thị, mô hình văn bản tiền huấn luyện và các baseline không dùng đồ thị nhằm trả lời bốn câu hỏi nghiên cứu nêu ở Mục \ref{sec:rq}.
+  \item Phân tích nguyên nhân sai số theo từng lớp CWE, gồm mất cân bằng lớp, mức tập trung theo dự án, nhiễu nhãn và lỗi trích xuất đồ thị.
+\end{itemize}
+
+\section*{Đối tượng và phạm vi nghiên cứu}
+
+Đối tượng nghiên cứu là các hàm C/C++ đã được gán nhãn có lỗ hổng trong bộ dữ liệu DiverseVul \cite{chen2023diversevul}. Phạm vi của đề tài được giới hạn như sau:
+\begin{itemize}
+  \item Bài toán là phân loại đa lớp đơn nhãn ở mức hàm. Mô hình nhận một hàm đã biết chứa điểm yếu và dự đoán một trong 23 nhãn CWE. Đề tài không xét bài toán phát hiện hàm có lỗ hổng hay không.
+  \item Đồ thị chỉ mô tả nội bộ một hàm. Đề tài không dùng đồ thị gọi hàm liên thủ tục và không cắt lát chương trình.
+  \item Mô hình đồ thị gồm GCN và GGNN. Mô hình văn bản là CodeBERT. Mô hình ngôn ngữ lớn không thuộc phạm vi.
+  \item Đánh giá trên hai cách chia cố định là \pw{} và \sps{}, mỗi cấu hình chạy ba seed. Đề tài không chia theo thời gian vì bản dữ liệu dùng trong đồ án không có mốc thời gian đủ tin cậy.
+\end{itemize}
+
+\section*{Đóng góp của đề tài}
+
+Đóng góp của đồ án nằm ở thiết kế đánh giá và kết quả đối chứng, không nằm ở kiến trúc mô hình mới. Cụ thể:
+\begin{itemize}
+  \item Một tập thực nghiệm 23 CWE trên DiverseVul với chính sách nhãn và cách chia dữ liệu được ghi rõ, kèm kiểm toán trùng lặp theo cách chuẩn hóa của PrimeVul.
+  \item Một bảng so sánh 20 phương pháp trên cùng 7.799 hàm và cùng hai cách chia, gồm cả thí nghiệm loại bỏ từng loại cạnh được chạy trong cùng phiên.
+  \item Một khung kết luận dựa trên ba nguồn bằng chứng, cho thấy bất định do tập kiểm thử nhỏ lớn hơn nhiều so với bất định do seed và có thể làm thay đổi kết luận nếu bị bỏ qua.
+\end{itemize}
+
+\section*{Cấu trúc báo cáo}
+
+Chương \ref{chap:background} trình bày kiến thức nền và các nghiên cứu liên quan, từ đó nêu bốn câu hỏi nghiên cứu. Chương \ref{chap:data} mô tả dữ liệu, chính sách nhãn và cách chia dữ liệu. Chương \ref{chap:method} trình bày quy trình trích xuất đồ thị, các mô hình và thiết kế đánh giá. Chương \ref{chap:results} báo cáo kết quả thực nghiệm theo từng câu hỏi nghiên cứu. Chương \ref{chap:discussion} thảo luận ý nghĩa của kết quả và các giới hạn. Phần kết luận tóm tắt đồ án và nêu hướng phát triển.

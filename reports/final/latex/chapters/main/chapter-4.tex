@@ -1,0 +1,385 @@
+\chapter{Kết quả thực nghiệm}
+\label{chap:results}
+
+Chương này báo cáo kết quả theo thứ tự: trích xuất đồ thị, kết quả của từng nhóm thí nghiệm, bảng tổng hợp, các nguồn bất định, rồi lần lượt trả lời RQ1 đến RQ4. Trừ khi ghi khác, số liệu là Macro-F1 trên tập kiểm thử, dạng trung bình $\pm$ độ lệch chuẩn qua ba seed. Kịch bản chính là \pw{}.
+
+\section{Kết quả trích xuất đồ thị}
+
+Joern trích xuất thành công 7.799 trên 9.077 hàm, tương đương 85,9\%. 1.278 hàm bị loại vì các nguyên nhân trong Bảng \ref{tab:extractfail}. Hai nguyên nhân lớn nhất chủ yếu do Joern cần ngữ cảnh biên dịch mà một hàm đứng riêng không có, ví dụ định nghĩa kiểu hay macro nằm ở tệp khác. Có 997 đồ thị Graph B và 554 đồ thị Graph A vượt ngưỡng 1.000 nút, được gắn cờ nhưng vẫn giữ lại.
+
+\begin{table}[!ht]
+\centering
+\caption{Nguyên nhân hàm bị loại khi trích đồ thị}
+\label{tab:extractfail}
+\small
+\rowcolors{2}{white}{rowgray}
+\begin{tabular}{l r}
+\toprule
+\headrow \textbf{Nguyên nhân} & \textbf{Số hàm} \\
+\midrule
+Lỗi trích AST & 647 \\
+Không xác định được hàm trong CPG & 595 \\
+Mã nguồn không được hỗ trợ & 32 \\
+Cách ly do gây lỗi công cụ & 3 \\
+Quá thời gian & 1 \\
+\midrule
+Tổng & 1.278 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Tỷ lệ bị loại không đều giữa các lớp, từ 1,0\% ở CWE-295 đến 29,1\% ở CWE-400, 24,8\% ở CWE-120 và 23,0\% ở CWE-415. Các lớp mất nhiều mẫu nhất phần lớn là lớp vốn đã ít mẫu, nên tập 7.799 hàm lệch hơn tập 9.077 hàm ban đầu. Mô hình văn bản dùng đúng 7.799 hàm này nên so sánh giữa các mô hình vẫn công bằng.
+
+Bảng \ref{tab:graphsize} cho thấy kích thước đồ thị. Graph B có tổng cộng 13,3 triệu cạnh, gấp 4,8 lần 2,78 triệu cạnh của Graph A. Phần lớn cạnh tăng thêm là DATA\_DEP với 8,0 triệu cạnh.
+
+\begin{table}[!ht]
+\centering
+\caption{Thống kê kích thước đồ thị trên 7.799 hàm}
+\label{tab:graphsize}
+\small
+\begin{tabular}{l rrrr r}
+\toprule
+\headrow \textbf{Đại lượng} & \textbf{Nhỏ nhất} & \textbf{Trung vị} & \textbf{Trung bình} & \textbf{Lớn nhất} & \textbf{Tổng} \\
+\midrule
+Số nút & 3 & 166 & 358,0 & 9.514 & 2.792.043 \\
+\rowcolor{rowgray} Cạnh AST & 2 & 165 & 357,0 & 9.513 & 2.784.244 \\
+Cạnh CFG & 1 & 140 & 320,7 & 8.901 & 2.500.900 \\
+\rowcolor{rowgray} Cạnh DATA\_DEP & 0 & 321 & 1.030,9 & 58.365 & 8.040.267 \\
+Tổng cạnh Graph B & 3 & 630 & 1.708,6 & 64.599 & 13.325.411 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Kết quả của từng nhóm thí nghiệm}
+
+\subsection{Tinh chỉnh không cải thiện kết quả kiểm thử}
+
+Với cả GCN trên Graph A và GGNN trên Graph B, cấu hình L1 có Macro-F1 validation trung bình cao nhất trên \pw{} và được chọn. Tuy nhiên trên tập kiểm thử, L1 cho kết quả thấp hơn cấu hình mặc định. GCN-A giảm từ 0,0664 xuống 0,0552 và GGNN-B giảm từ 0,0712 xuống 0,0579. Với GGNN-B, khoảng cách giữa L1 và B0 trên validation chỉ là 0,0001, nhỏ hơn nhiều độ lệch chuẩn khoảng 0,012, nên thực chất hai cấu hình hòa nhau.
+
+Để tìm nguyên nhân, sau khi đã cố định lựa chọn nhóm chấm thêm cả bảy cấu hình GGNN-B trên tập kiểm thử, chỉ nhằm phân tích và không dùng để đổi lựa chọn. Tương quan hạng Spearman giữa validation và kiểm thử chỉ là 0,357 trên \pw{}. Cấu hình được chọn đứng thứ năm trên bảy ở tập kiểm thử, còn N1, đứng áp chót ở validation, lại cao nhất ở kiểm thử (Hình \ref{fig:sensitivity}). Lời giải thích hợp lý là tập validation của \pw{} gồm những dự án khác với tập kiểm thử và có phân bố lớp khác, ví dụ CWE-787 chiếm 31\% validation nhưng chỉ 13\% tập huấn luyện, nên thứ hạng trên validation không chuyển sang được kiểm thử.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.85\textwidth]{graphics/results/sensitivity_validation_vs_test.png}
+  \caption{Macro-F1 validation và kiểm thử của bảy cấu hình GGNN-B}
+  \label{fig:sensitivity}
+\end{figure}
+
+\subsection{Hai can thiệp từ bài báo}
+
+Bảng \ref{tab:paperarms} cho kết quả ba nhánh chạy cùng phiên. Trên \pw{}, cả P1 và P2 chỉ hơn nhóm đối chứng 0,0012, nằm sâu trong độ lệch chuẩn 0,0099. Trên \sps{}, P1 cao hơn C0 0,0162, vừa vượt độ lệch chuẩn 0,0155 và chủ yếu đến từ một seed, nên chỉ là tín hiệu yếu. Giả thuyết của P2 bị chính dữ liệu của nó bác bỏ: loss thích nghi làm F1 trung bình của nhóm lớp ít mẫu giảm từ 0,0350 xuống 0,0248. Cả hai can thiệp đều dồn khả năng dự đoán về các lớp nhiều mẫu, làm tăng weighted-F1 và accuracy nhưng không tăng Macro-F1. Lợi ích thực tế duy nhất là P1 hội tụ nhanh hơn khoảng một phần ba.
+
+\begin{table}[!ht]
+\centering
+\caption{Hai can thiệp từ bài báo trên GGNN-B cấu hình L1}
+\label{tab:paperarms}
+\small
+\begin{tabular}{l cc ccc}
+\toprule
+\headrow & \multicolumn{2}{c}{\textbf{Macro-F1 kiểm thử}} & \multicolumn{3}{c}{\textbf{\pw{}}} \\
+\headrow \textbf{Nhánh} & \textbf{\pw{}} & \textbf{\sps{}} & \textbf{weighted-F1} & \textbf{MCC} & \textbf{Accuracy} \\
+\midrule
+C0 đối chứng & 0,0520 $\pm$ 0,0099 & 0,1026 $\pm$ 0,0065 & 0,0796 & 0,0178 & 0,0819 \\
+\rowcolor{rowgray} P1 khởi tạo CodeBERT & 0,0532 $\pm$ 0,0025 & 0,1188 $\pm$ 0,0155 & 0,0939 & 0,0413 & 0,0994 \\
+P2 loss thích nghi & 0,0532 $\pm$ 0,0097 & 0,1045 $\pm$ 0,0009 & 0,0948 & 0,0296 & 0,1015 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Mô hình văn bản CodeBERT}
+
+Với cấu hình đăng ký trước hai đoạn, CodeBERT đạt 0,0813 $\pm$ 0,0269 trên \pw{}. Độ lệch chuẩn lớn do seed 44 chỉ đạt 0,0439, trong khi hai seed còn lại đạt 0,1060 và 0,0940. Nâng ngân sách lên bốn đoạn cho 0,1008 $\pm$ 0,0042 trên \pw{}, độ lệch chuẩn giảm 6,4 lần và seed 44 đạt 0,1022. Trên \sps{}, bốn đoạn không giúp ích, đạt 0,1358 so với 0,1458 của hai đoạn. Nhiều lần chạy bốn đoạn chạm trần 10 epoch khi Macro-F1 validation vẫn đang tăng, nên 0,1008 nên được xem là chặn dưới của cấu hình này. Chi phí cao hơn hẳn mô hình đồ thị: 5,21 giờ GPU và 8,2 GB bộ nhớ cho cấu hình bốn đoạn, so với 1,0 giờ và 1,4 GB cho 18 lần chạy GGNN của nhóm can thiệp.
+
+\section{Bảng tổng hợp}
+
+Bảng \ref{tab:master} tổng hợp 20 phương pháp trên \pw{}, sắp xếp theo Macro-F1. Cột ``seed 42 {[}CI 95\%{]}'' là điểm của seed 42 cùng khoảng tin cậy bootstrap. Cột cuối là số lớp có F1 bằng 0, trung bình qua ba seed. Hình \ref{fig:forest} biểu diễn cả hai kịch bản.
+
+\begin{table}[!ht]
+\centering
+\caption{Kết quả trên tập kiểm thử \pw{} của 20 phương pháp}
+\label{tab:master}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\rowcolors{2}{white}{rowgray}
+\begin{tabular}{l c c cccc}
+\toprule
+\headrow \textbf{Phương pháp} & \textbf{Macro-F1} & \textbf{Seed 42 [CI 95\%]} & \textbf{wF1} & \textbf{MCC} & \textbf{Acc} & \textbf{F1 = 0} \\
+\midrule
+CodeBERT 4 đoạn & \textbf{0,1008 $\pm$ 0,0042} & 0,105 [0,081; 0,125] & 0,1637 & 0,0930 & 0,1788 & 12,3 \\
+token\_nodes & 0,1000 $\pm$ 0,0000 & 0,100 [0,077; 0,120] & 0,1495 & 0,0868 & 0,1656 & 10,0 \\
+token\_method & 0,0875 $\pm$ 0,0000 & 0,088 [0,068; 0,105] & 0,1418 & 0,0727 & 0,1528 & 10,0 \\
+CodeBERT 2 đoạn & 0,0813 $\pm$ 0,0269 & 0,106 [0,080; 0,129] & 0,1316 & 0,0690 & 0,1578 & 12,7 \\
+GGNN-B mặc định & 0,0712 $\pm$ 0,0049 & 0,077 [0,060; 0,094] & 0,1099 & 0,0372 & 0,1111 & 10,3 \\
+A3 chỉ AST & 0,0690 $\pm$ 0,0022 & 0,067 [0,047; 0,086] & 0,1145 & 0,0406 & 0,1207 & 10,0 \\
+GCN-A mặc định & 0,0664 $\pm$ 0,0088 & 0,055 [0,033; 0,074] & 0,0897 & 0,0342 & 0,0905 & 8,0 \\
+GGNN-A mặc định & 0,0663 $\pm$ 0,0075 & 0,060 [0,040; 0,080] & 0,1072 & 0,0374 & 0,1129 & 9,3 \\
+F0 đủ ba loại cạnh & 0,0653 $\pm$ 0,0032 & 0,068 [0,050; 0,087] & 0,1043 & 0,0366 & 0,0994 & 8,0 \\
+GCN-B L1 & 0,0650 $\pm$ 0,0049 & 0,060 [0,044; 0,076] & 0,1069 & 0,0307 & 0,1058 & 9,0 \\
+A2 bỏ DATA\_DEP & 0,0606 $\pm$ 0,0081 & 0,065 [0,049; 0,081] & 0,1053 & 0,0386 & 0,1083 & 10,7 \\
+GGNN-B L1 & 0,0579 $\pm$ 0,0106 & 0,060 [0,045; 0,075] & 0,1043 & 0,0292 & 0,1075 & 11,3 \\
+GCN-A L1 & 0,0552 $\pm$ 0,0051 & 0,051 [0,038; 0,065] & 0,1088 & 0,0324 & 0,1122 & 11,3 \\
+GCN-B mặc định & 0,0551 $\pm$ 0,0121 & 0,061 [0,042; 0,080] & 0,0830 & 0,0216 & 0,0823 & 9,7 \\
+A1 bỏ CFG & 0,0547 $\pm$ 0,0196 & 0,073 [0,055; 0,088] & 0,0972 & 0,0323 & 0,1086 & 11,7 \\
+P1 khởi tạo CodeBERT & 0,0532 $\pm$ 0,0025 & 0,050 [0,036; 0,063] & 0,0939 & 0,0413 & 0,0994 & 11,0 \\
+P2 loss thích nghi & 0,0532 $\pm$ 0,0097 & 0,042 [0,031; 0,052] & 0,0948 & 0,0296 & 0,1015 & 11,3 \\
+C0 đối chứng & 0,0520 $\pm$ 0,0099 & 0,052 [0,036; 0,068] & 0,0796 & 0,0178 & 0,0819 & 10,3 \\
+random & 0,0393 $\pm$ 0,0039 & 0,035 [0,026; 0,046] & 0,0777 & 0,0016 & 0,0755 & 11,3 \\
+majority & 0,0100 $\pm$ 0,0000 & 0,010 [0,009; 0,012] & 0,0301 & 0,0000 & 0,1303 & 22,0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\textwidth]{graphics/results/forest_macro_f1.png}
+  \caption{Macro-F1 kiểm thử của 20 phương pháp. Chấm màu và thanh dày là trung bình $\pm$ độ lệch chuẩn qua ba seed. Vạch đen và thanh mảnh là điểm seed 42 cùng khoảng tin cậy 95\% bootstrap}
+  \label{fig:forest}
+\end{figure}
+
+Trên \sps{}, thứ tự đầu bảng là token\_method 0,1701, token\_nodes 0,1541, CodeBERT hai đoạn 0,1458 và CodeBERT bốn đoạn 0,1358. Mọi biến thể GNN nằm trong khoảng từ 0,0897 đến 0,1188.
+
+\section{Các nguồn bất định}
+\label{sec:uncertainty}
+
+\textbf{Tập kiểm thử là nguồn bất định lớn nhất.} Bảng \ref{tab:uncert} so trung vị độ lệch chuẩn theo seed với trung vị độ rộng khoảng tin cậy bootstrap. Bất định do tập kiểm thử lớn gấp 4,5 lần bất định do seed trên \pw{} và gấp 7,4 lần trên \sps{}. Trên Hình \ref{fig:forest}, khoảng tin cậy của mọi biến thể GNN chồng lên nhau ở cả hai kịch bản. Quy tắc chỉ dựa vào độ lệch chuẩn theo seed vì thế dễ dãi, vì nó có thể coi một chênh lệch 0,01 là thật trong khi chỉ riêng việc lấy mẫu lại tập kiểm thử đã làm Macro-F1 dao động khoảng $\pm$0,017.
+
+\begin{table}[!ht]
+\centering
+\caption{So sánh bất định do seed và bất định do tập kiểm thử}
+\label{tab:uncert}
+\small
+\begin{tabular}{l ccc}
+\toprule
+\headrow \textbf{Kịch bản} & \textbf{Độ lệch chuẩn theo seed} & \textbf{Độ rộng CI 95\%} & \textbf{Tỷ lệ} \\
+\midrule
+\pw{} & 0,0075 & 0,0337 & 4,5 \\
+\rowcolor{rowgray} \sps{} & 0,0060 & 0,0443 & 7,4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Phiên chạy cũng là một nguồn bất định.} Cùng cấu hình GGNN-B L1 và cùng ba seed, ba phiên chạy khác nhau cho Macro-F1 trên \pw{} lần lượt là 0,0579, 0,0520 và 0,0653. Khoảng trải 0,013 ngang với mọi chênh lệch giữa các biến thể GNN. Đây là lý do các thí nghiệm đo tác động bắt buộc chạy lại nhóm đối chứng trong cùng phiên.
+
+\textbf{Các độ đo khá đồng thuận, trừ accuracy.} Tương quan hạng Spearman giữa thứ hạng theo Macro-F1 và theo macro recall, macro precision, weighted-F1, MCC đều từ 0,835 trở lên trên \pw{}. Riêng accuracy chỉ đạt 0,645. Baseline majority luôn đoán CWE-476 có accuracy 0,1303, cao hơn cả 14 biến thể GNN, trong khi Macro-F1 chỉ là 0,0100 và MCC bằng 0. Kết quả này xác nhận accuracy không phù hợp để xếp hạng trên dữ liệu mất cân bằng.
+
+\textbf{Validation dự báo kiểm thử kém trên \pw{}.} Trên 18 phương pháp có validation, Spearman giữa Macro-F1 validation và kiểm thử là 0,441 trên \pw{} và 0,837 trên \sps{}. Điều này khớp với kết quả tinh chỉnh ở trên.
+
+\section{RQ1: đồ thị so với baseline chỉ dùng token}
+
+Bảng \ref{tab:rq1} đếm kết luận khi so 14 biến thể GNN và hai cấu hình CodeBERT với từng baseline.
+
+\begin{table}[!ht]
+\centering
+\caption{Kết luận khi so các mô hình học được với baseline}
+\label{tab:rq1}
+\small
+\rowcolors{2}{white}{rowgray}
+\begin{tabular}{l l cc l l}
+\toprule
+\headrow & & \multicolumn{2}{c}{\textbf{14 GNN thấp hơn}} & & \\
+\headrow \textbf{So với} & \textbf{Kịch bản} & \textbf{vững} & \textbf{yếu} & \textbf{CodeBERT 4 đoạn} & \textbf{CodeBERT 2 đoạn} \\
+\midrule
+token\_nodes & \pw{} & 13 & 1 & không phân biệt được & không phân biệt được \\
+token\_nodes & \sps{} & 14 & 0 & thấp hơn, yếu & không phân biệt được \\
+token\_method & \pw{} & 7 & 7 & cao hơn, yếu & không phân biệt được \\
+token\_method & \sps{} & 14 & 0 & thấp hơn, yếu & thấp hơn, yếu \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Các quan sát chính:
+\begin{itemize}
+  \item \textbf{Không biến thể GNN nào cao hơn hoặc ngang baseline token ở cả hai kịch bản.} So với token\_nodes, 27 trên 28 phép so cho kết luận thấp hơn một cách vững. Phép so còn lại là GGNN-B mặc định trên \pw{} với $\Delta = -0,029$ và khoảng tin cậy $[-0,049;\ +0,006]$, chỉ đạt mức yếu.
+  \item \textbf{Một số GNN chưa tách được khỏi dự đoán ngẫu nhiên.} Trên \pw{}, 6 trên 14 GNN chỉ hơn baseline random ở mức yếu vì khoảng tin cậy của $\Delta$ chứa 0. Đó là GCN-A mặc định, GCN-A L1, C0, P1, P2 và A1. Trên \sps{}, cả 14 GNN đều hơn random một cách vững.
+  \item \textbf{CodeBERT chỉ ngang baseline token.} Trên \pw{}, CodeBERT bốn đoạn và token\_nodes không phân biệt được với $\Delta = +0,0008$. So với token\_method, chênh lệch $+0,013$ vượt độ lệch chuẩn nhưng khoảng tin cậy $[-0,012;\ +0,045]$ chứa 0. Trên \sps{}, cả hai cấu hình CodeBERT thấp hơn token\_method ở mức yếu.
+\end{itemize}
+
+\textbf{Trả lời RQ1.} Trên cách chia chống rò rỉ của đồ án, biểu diễn đồ thị không cải thiện phân loại CWE so với baseline token. Mô hình văn bản tiền huấn luyện chỉ bắt kịp baseline token trên \pw{}.
+
+\section{RQ2: cạnh ngữ nghĩa so với chỉ AST}
+
+\subsection{Các cặp Graph A và Graph B của nhóm thí nghiệm đầu}
+
+Bảng \ref{tab:rq2pairs} so ba cặp mô hình chỉ khác loại đồ thị. Hai đồ thị của mỗi cặp được chạy ở hai phiên khác nhau. $\Delta$ dương nghĩa là Graph B cao hơn.
+
+\begin{table}[!ht]
+\centering
+\caption{Ba cặp Graph A và Graph B, $\Delta$ = Graph B trừ Graph A}
+\label{tab:rq2pairs}
+\footnotesize
+\rowcolors{2}{white}{rowgray}
+\begin{tabular}{l l r l l c l}
+\toprule
+\headrow \textbf{Cặp} & \textbf{Kịch bản} & \textbf{$\Delta$} & \textbf{Theo seed} & \textbf{CI 95\%} & \textbf{Cùng dấu} & \textbf{Kết luận} \\
+\midrule
+GCN mặc định & \pw{} & $-0,0113$ & trong nhiễu & $[-0,021;\ +0,034]$ & 4/4 & không phân biệt được \\
+GCN mặc định & \sps{} & $-0,0136$ & thấp hơn & $[-0,052;\ +0,008]$ & 4/4 & yếu \\
+GGNN mặc định & \pw{} & $+0,0049$ & trong nhiễu & $[-0,008;\ +0,044]$ & 1/4 & không phân biệt được \\
+GGNN mặc định & \sps{} & $-0,0033$ & trong nhiễu & $[-0,045;\ +0,019]$ & 4/4 & không phân biệt được \\
+GCN L1 & \pw{} & $+0,0098$ & cao hơn & $[-0,014;\ +0,031]$ & 1/4 & yếu \\
+GCN L1 & \sps{} & $+0,0026$ & trong nhiễu & $[-0,054;\ +0,014]$ & 1/4 & không phân biệt được \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Không cặp nào cho khác biệt vững. Bốn trên sáu cặp không phân biệt được, hai cặp còn lại chỉ ở mức yếu và ngược chiều nhau. Cặp GCN L1 trên \pw{} từng được xem là tín hiệu dương duy nhất cho Graph B, nhưng khoảng tin cậy chứa 0 và ba trên bốn độ đo phụ đi ngược chiều. Một phần chênh lệch này cũng đến từ việc GCN-A tụt khi chuyển sang L1 chứ không phải do GCN-B tăng lên.
+
+\subsection{Loại bỏ từng loại cạnh trong cùng phiên}
+
+Thí nghiệm loại bỏ cạnh khắc phục hai điểm yếu của các cặp trên: mọi nhánh chạy cùng phiên, và dự đoán từng mẫu cho phép dùng bootstrap ghép cặp trên cả ba seed. Bảng \ref{tab:ablation} cho kết quả bốn nhánh.
+
+\begin{table}[!ht]
+\centering
+\caption{Macro-F1 của bốn nhánh loại bỏ cạnh trên GGNN cấu hình L1}
+\label{tab:ablation}
+\small
+\rowcolors{2}{white}{rowgray}
+\begin{tabular}{l cccc}
+\toprule
+\headrow \textbf{Nhánh} & \textbf{Val \pw{}} & \textbf{Test \pw{}} & \textbf{Val \sps{}} & \textbf{Test \sps{}} \\
+\midrule
+F0 đủ ba loại cạnh & 0,0642 $\pm$ 0,0084 & 0,0653 $\pm$ 0,0032 & 0,1598 $\pm$ 0,0081 & 0,0939 $\pm$ 0,0051 \\
+A1 bỏ CFG & 0,0653 $\pm$ 0,0021 & 0,0547 $\pm$ 0,0196 & 0,1607 $\pm$ 0,0156 & 0,1087 $\pm$ 0,0073 \\
+A2 bỏ DATA\_DEP & 0,0591 $\pm$ 0,0089 & 0,0606 $\pm$ 0,0081 & 0,1575 $\pm$ 0,0220 & 0,1010 $\pm$ 0,0055 \\
+A3 chỉ AST & \textbf{0,0732 $\pm$ 0,0174} & \textbf{0,0690 $\pm$ 0,0022} & \textbf{0,1622 $\pm$ 0,0065} & \textbf{0,1115 $\pm$ 0,0112} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A3 chỉ giữ AST có Macro-F1 cao nhất ở cả bốn cột, kể cả validation, nên kết quả này không phải do chọn trên tập kiểm thử. Bảng \ref{tab:ablationverdict} so từng nhánh với F0. $\Delta$ = F0 trừ nhánh, nên giá trị âm nghĩa là bỏ cạnh làm điểm tăng.
+
+\begin{table}[!ht]
+\centering
+\caption{So các nhánh với F0 bằng bootstrap ghép cặp ba seed}
+\label{tab:ablationverdict}
+\small
+\rowcolors{2}{white}{rowgray}
+\begin{tabular}{l l r l c l}
+\toprule
+\headrow \textbf{Nhánh} & \textbf{Kịch bản} & \textbf{$\Delta$} & \textbf{CI 95\% ghép cặp} & \textbf{Cùng dấu} & \textbf{Kết luận} \\
+\midrule
+A1 bỏ CFG & \pw{} & $+0,0106$ & $[-0,001;\ +0,021]$ & 3/4 & không phân biệt được \\
+A2 bỏ DATA\_DEP & \pw{} & $+0,0047$ & $[-0,007;\ +0,017]$ & 1/4 & không phân biệt được \\
+A3 chỉ AST & \pw{} & $-0,0036$ & $[-0,018;\ +0,011]$ & 3/4 & yếu \\
+A1 bỏ CFG & \sps{} & $-0,0148$ & $[-0,028;\ -0,001]$ & 4/4 & vững \\
+A2 bỏ DATA\_DEP & \sps{} & $-0,0070$ & $[-0,023;\ +0,009]$ & 4/4 & yếu \\
+A3 chỉ AST & \sps{} & $-0,0176$ & $[-0,030;\ -0,005]$ & 4/4 & vững \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Cả ba giả thuyết đăng ký trước đều không được ủng hộ. Trên \sps{}, A3 cao hơn F0 một cách vững và cả sáu độ đo đều có khoảng tin cậy không chứa 0, cùng chiều A3 tốt hơn (Hình \ref{fig:pairedboot}). Trên \pw{}, bốn nhánh không phân biệt được về Macro-F1, nhưng accuracy của A3 cao hơn F0 một cách vững với $\Delta = -0,021$. Trong 36 ô độ đo, chỉ có một ô mà đủ ba loại cạnh tốt hơn có ý nghĩa: macro precision của F0 so với A1 trên \pw{}. Khoảng tin cậy ghép cặp hẹp hơn khoảng tin cậy độc lập khoảng 2,2 lần, xác nhận rằng bootstrap độc lập dùng cho các cặp trước là thận trọng.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\textwidth]{graphics/results/paired_bootstrap.png}
+  \caption{Chênh lệch F0 trừ từng nhánh theo sáu độ đo, khoảng tin cậy 95\% bootstrap ghép cặp. Giá trị dương nghĩa là loại cạnh bị bỏ có ích}
+  \label{fig:pairedboot}
+\end{figure}
+
+Theo thiết kế $2 \times 2$, trên \sps{} tác động chính của CFG là $-0,0127$ và của DATA\_DEP là $-0,0049$, tương tác chỉ $-0,0042$. Như vậy cả hai loại cạnh đều làm điểm giảm và gần như cộng dồn. Trên \pw{}, hai tác động chính gần 0. Tương tác $+0,019$ trông lớn nhưng gần như hoàn toàn đến từ A1, nhánh có độ lệch chuẩn 0,0196 do seed 44 chỉ đạt 0,0275, nên không nên đọc là bằng chứng hai loại cạnh bổ sung cho nhau.
+
+Phần lợi của A3 chủ yếu nằm ở nhóm lớp đầu, với F1 cao hơn F0 khoảng 0,035 trên \pw{} và 0,039 trên \sps{}. Theo họ CWE, họ số học là họ duy nhất giảm F1 ở cả ba nhánh bỏ cạnh và giảm nhiều nhất ở A3 với $-0,025$. Với ba CWE và khoảng 130 mẫu kiểm thử, đây chỉ là gợi ý cho nghiên cứu sau rằng cạnh ngữ nghĩa có thể có ích riêng cho lỗi số học.
+
+\subsection{Chi phí}
+
+Bảng \ref{tab:cost} cho chi phí của bốn nhánh đo trong cùng phiên trên GPU T4. Phần lớn cạnh là DATA\_DEP, bỏ loại cạnh này giảm 64\% số cạnh và khoảng một phần ba bộ nhớ. So với chỉ AST, đủ ba loại cạnh tốn 5,3 lần số cạnh, khoảng 1,6 lần bộ nhớ và 1,65 lần thời gian mỗi epoch. Ở các cặp của nhóm thí nghiệm đầu, chuyển từ Graph A sang Graph B làm thời gian huấn luyện tăng 48\% đến 78\% và bộ nhớ tăng 1,5 đến 2,1 lần. Bước trích đồ thị bằng Joern là chung cho hai đồ thị.
+
+\begin{table}[!ht]
+\centering
+\caption{Chi phí của bốn nhánh loại bỏ cạnh}
+\label{tab:cost}
+\small
+\rowcolors{2}{white}{rowgray}
+\begin{tabular}{l c cc c}
+\toprule
+\headrow \textbf{Nhánh} & \textbf{Cạnh mỗi đồ thị} & \textbf{Giây/epoch \pw{}} & \textbf{Giây/epoch \sps{}} & \textbf{Bộ nhớ đỉnh (MB)} \\
+\midrule
+F0 & 2.446 & 7,1 & 7,5 & 1.380 đến 1.408 \\
+A1 & 2.025 & 6,2 & 6,6 & 1.281 đến 1.285 \\
+A2 & 886 & 5,1 & 5,5 & 903 đến 939 \\
+A3 & 465 & 4,3 & 4,6 & 880 đến 892 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Trả lời RQ2.} Không có bằng chứng cạnh luồng điều khiển hay cạnh phụ thuộc dữ liệu cải thiện phân loại CWE trong thiết lập của đồ án. Phép so mạnh nhất cho kết quả ngược lại: chỉ AST tốt hơn đủ ba loại cạnh một cách vững trên \sps{} và ngang nhau trên \pw{}. Trong khi đó chi phí của cạnh ngữ nghĩa là chắc chắn.
+
+\section{RQ3: dự án đã thấy so với dự án chưa thấy}
+
+Mọi mô hình học được và cả hai baseline token đều có điểm cao hơn trên \sps{} (Hình \ref{fig:rq3}). Với 18 phương pháp học được, chênh lệch luôn dương, từ $+0,026$ đến $+0,083$, tương ứng điểm trên \sps{} cao gấp 1,35 đến 2,23 lần. Theo quy tắc seed, cả 18 đều cao hơn. Theo bootstrap seed 42, 11 trên 18 có khoảng tin cậy không chứa 0. Baseline majority và random gần như không đổi giữa hai kịch bản, nên chênh lệch không đến từ việc tập kiểm thử \sps{} có phân bố lớp dễ hơn.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.8\textwidth]{graphics/results/rq3_protocol_gap.png}
+  \caption{Macro-F1 kiểm thử trên \pw{}, chấm tròn, và trên \sps{}, tam giác}
+  \label{fig:rq3}
+\end{figure}
+
+Hai điểm đáng chú ý. Thứ nhất, baseline token hưởng lợi nhiều nhất, với token\_method tăng gấp 1,94 lần. Túi token học được từ vựng riêng của dự án như tên hàm, tên macro hay tiền tố định danh, và các từ vựng này trở thành tín hiệu khi dự án của tập kiểm thử đã xuất hiện trong tập huấn luyện. Thứ hai, ba mô hình lệch ít nhất là CodeBERT bốn đoạn, GGNN-B mặc định và F0, gấp 1,35 đến 1,44 lần, và cả ba đều có khoảng tin cậy của chênh lệch chứa 0.
+
+\textbf{Trả lời RQ3.} Đánh giá trên dự án đã thấy làm điểm tăng từ 1,35 đến khoảng 2,2 lần. Đây là lý do \pw{} được chọn làm kịch bản chính và là lý do không so trực tiếp số của đồ án với các bài báo chia ngẫu nhiên.
+
+\section{RQ4: các lớp CWE tốt và kém}
+
+\subsection{Theo nhóm lớp}
+
+Bảng \ref{tab:groups} báo accuracy gộp và F1 trung bình theo nhóm lớp trên \pw{}. Nhóm đuôi gồm 12 CWE nhưng chỉ chiếm khoảng 20\% dữ liệu huấn luyện. Ở nhóm này, không mô hình nào vượt 0,10 accuracy hay 0,07 F1. C0 có accuracy nhóm đuôi cao nhất là 0,090 nhưng F1 chỉ 0,034, vì nó đoán lớp đuôi thường xuyên và đổi lại precision rất thấp. Đây là ví dụ cụ thể vì sao cần đọc accuracy cạnh F1.
+
+\begin{table}[!ht]
+\centering
+\caption{Accuracy và F1 theo nhóm lớp trên \pw{}}
+\label{tab:groups}
+\small
+\rowcolors{2}{white}{rowgray}
+\begin{tabular}{l ccc ccc}
+\toprule
+\headrow & \multicolumn{3}{c}{\textbf{Accuracy}} & \multicolumn{3}{c}{\textbf{F1 trung bình}} \\
+\headrow \textbf{Phương pháp} & \textbf{Đầu} & \textbf{Giữa} & \textbf{Đuôi} & \textbf{Đầu} & \textbf{Giữa} & \textbf{Đuôi} \\
+\midrule
+CodeBERT 4 đoạn & \textbf{0,215} & 0,171 & 0,058 & \textbf{0,178} & 0,111 & 0,063 \\
+token\_nodes & 0,178 & \textbf{0,177} & 0,078 & 0,161 & \textbf{0,122} & \textbf{0,064} \\
+A3 chỉ AST & 0,181 & 0,071 & 0,035 & 0,150 & 0,070 & 0,035 \\
+GGNN-B mặc định & 0,134 & 0,103 & 0,046 & 0,131 & 0,085 & 0,040 \\
+F0 đủ ba loại cạnh & 0,107 & 0,096 & 0,081 & 0,114 & 0,073 & 0,041 \\
+C0 đối chứng & 0,091 & 0,068 & \textbf{0,090} & 0,093 & 0,053 & 0,034 \\
+random & 0,121 & 0,039 & 0,009 & 0,111 & 0,041 & 0,008 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Theo từng CWE}
+
+Hình \ref{fig:percwe} cho F1 của từng CWE với năm mô hình đại diện. Các quan sát chính:
+\begin{itemize}
+  \item \textbf{F1 theo CWE tương quan dương với số mẫu huấn luyện ở mọi mô hình.} Spearman là 0,454 với CodeBERT bốn đoạn, 0,468 với token\_nodes và từ 0,606 đến 0,672 với ba cấu hình GGNN-B. GNN phụ thuộc vào kích thước lớp nhiều hơn mô hình đọc token.
+  \item \textbf{Bốn CWE không mô hình nào nhận ra}: CWE-835, CWE-400, CWE-401 và CWE-770. Cả bốn thuộc họ tài nguyên và rò rỉ bộ nhớ, đều ở nhóm đuôi và chỉ có 4 đến 10 mẫu kiểm thử.
+  \item \textbf{CWE-59 và CWE-22, hai lớp liên quan đến đường dẫn tệp, được mô hình đọc token nhận ra tốt hơn hẳn.} Với CWE-59, token\_nodes đạt 0,345 và CodeBERT đạt 0,426, trong khi ba GNN chỉ từ 0 đến 0,032. Với CWE-22, token\_nodes đạt 0,375 và CodeBERT 0,311, ba GNN từ 0,137 đến 0,230. Một giải thích hợp lý là bước chuẩn hóa token của nhánh đồ thị hạ chữ thường và thay chuỗi ký tự bằng \texttt{<STR>}, làm mất đúng loại dấu hiệu từ vựng như đường dẫn hay tên tệp mà hai lớp này dựa vào.
+  \item \textbf{CWE-189 và CWE-369, hai lớp lỗi số học, cho chiều ngược lại.} GGNN-B mặc định đạt 0,116 và 0,068, trong khi token\_nodes và CodeBERT đều bằng 0. Đây là chỗ duy nhất GNN nhỉnh hơn mô hình token một cách nhất quán. Với 27 và 13 mẫu kiểm thử, đây là quan sát chứ chưa phải kết luận.
+\end{itemize}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.9\textwidth]{graphics/results/rq4_per_cwe.png}
+  \caption{F1 theo CWE trên tập kiểm thử \pw{}, kèm số mẫu kiểm thử và nhóm lớp}
+  \label{fig:percwe}
+\end{figure}
+
+\subsection{Phân tích lỗi và nhiễu nhãn}
+\label{sec:erroranalysis}
+
+Phần này trình bày kết quả của phân tích lỗi đã thiết kế ở Mục \ref{sec:erroranalysis-design}, dựa trên dự đoán từng mẫu của GGNN-B cấu hình L1 và baseline token\_nodes.
+
+\textbf{Độ tự tin và top-k.} Sai số hiệu chỉnh kỳ vọng của GGNN-B là \cho. Accuracy top-1, top-3 và top-5 lần lượt là \cho.
+
+\textbf{Độ ổn định của lỗi.} Tỷ lệ mẫu kiểm thử mà GGNN-B sai ở cả ba seed là \cho. Mức trùng giữa lỗi của GGNN-B và lỗi của token\_nodes là \cho.
+
+\textbf{Kích thước đồ thị.} Accuracy theo năm khoảng phân vị số nút, số cạnh và tỷ lệ cạnh DATA\_DEP \cho. Mỗi khoảng có khoảng 190 mẫu, nên chênh lệch accuracy dưới khoảng 0,06 giữa hai khoảng nằm trong dao động lấy mẫu.
+
+\textbf{Nhầm lẫn trong cùng họ CWE.} Tỷ lệ lỗi rơi vào cùng họ so với mức kỳ vọng, tức chỉ số lift, là \cho. Các cặp nhầm lẫn thường gặp nhất \cho.
+
+\textbf{Các yếu tố theo lớp.} Tương quan Spearman giữa F1 theo CWE với số mẫu huấn luyện, mức tập trung theo dự án và tỷ lệ mẫu bị loại khi trích đồ thị \cho. Với 23 điểm dữ liệu, các hệ số này chỉ nên đọc theo chiều và độ lớn thô.
+
+\textbf{Kiểm tra nhãn thủ công.} Trên 50 mẫu được rút ngẫu nhiên từ tập kiểm thử \pw{}, thuộc 16 CWE và 17 dự án, tỷ lệ nhãn đúng là \cho, kèm khoảng tin cậy Wilson 95\%. Với 50 mẫu, khoảng tin cậy rộng khoảng $\pm$14 điểm phần trăm, chỉ đủ để phân biệt mức khoảng 60\% như bài DiverseVul báo cáo với mức khoảng 90\%. Trong quá trình tạo bảng kiểm tra, nhóm ghi nhận ít nhất một mẫu có thông điệp commit nói về sửa mã xử lý focus giao diện nhưng mang nhãn CWE-20. Đây chỉ là quan sát, chưa phải kết quả.
+
+\textbf{Trả lời RQ4.} Kích thước lớp quyết định phần lớn kết quả, đặc biệt với GNN. Nhóm đuôi gồm 12 CWE không có mô hình nào vượt 0,07 F1. Các lớp có dấu hiệu từ vựng rõ như CWE-22 và CWE-59 được mô hình đọc token nhận ra tốt hơn hẳn, còn lớp số học CWE-189 và CWE-369 là chỗ duy nhất GNN nhỉnh hơn. Vai trò của nhiễu nhãn và lỗi trích xuất đồ thị \cho.

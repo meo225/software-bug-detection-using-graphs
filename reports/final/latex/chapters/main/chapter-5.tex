@@ -1,0 +1,42 @@
+\chapter{Thảo luận}
+\label{chap:discussion}
+
+\section{Diễn giải kết quả}
+
+\textbf{Nút thắt nằm ở biểu diễn đầu vào nhiều hơn ở kiến trúc.} Chuỗi thí nghiệm của đồ án loại trừ dần các nguyên nhân. Tinh chỉnh siêu tham số không cải thiện kết quả kiểm thử. Đổi giữa GCN và GGNN không tạo khác biệt đáng kể. Thêm cạnh ngữ nghĩa không giúp ích. Hai can thiệp từ bài báo cũng không cải thiện Macro-F1 trên \pw{}. Ngược lại, chuyển hẳn sang biểu diễn văn bản với CodeBERT nâng Macro-F1 từ 0,0520 của nhóm đối chứng lên 0,1008. Tuy nhiên baseline TF-IDF trên cùng từ vựng đã chuẩn hóa cũng đạt 0,1000. Điều này gợi ý rằng tín hiệu chính cho bài toán nằm ở từ vựng của hàm, và cách GNN tổng hợp thông tin theo cấu trúc chưa tận dụng được tín hiệu đó tốt bằng một bộ phân loại tuyến tính trên túi token.
+
+\textbf{Vì sao thêm cạnh lại không giúp.} Nhóm chưa kiểm chứng được nguyên nhân, nhưng có ba khả năng. Thứ nhất, bỏ cạnh làm thay đổi đồng thời cấu trúc đồ thị và phạm vi lan truyền thông tin. Với hai bước lan truyền, cạnh CFG và DATA\_DEP nối các nút ở xa nhau, nên biểu diễn nút có thể bị làm mịn quá mức. Thứ hai, cấu hình L1 được chọn trên Graph B nên về nguyên tắc có lợi cho F0 chứ không phải A3, nghĩa là kết quả không nghiêng về phía chỉ AST do chọn cấu hình. Thứ ba, với nhãn có nhiễu và tập huấn luyện khoảng 6.000 hàm cho 23 lớp, mô hình có thêm cạnh có nhiều cách để khớp quá mức hơn. Quan sát rằng loss huấn luyện giảm rất nhanh trong khi Macro-F1 validation dao động quanh 0,03 đến 0,06 phù hợp với khả năng này.
+
+\textbf{Cách chia dữ liệu quyết định kết luận.} Điểm trên \sps{} cao hơn tới 2,2 lần và thứ tự các mô hình cũng thay đổi. Trên \sps{}, baseline token\_method vượt CodeBERT, trong khi trên \pw{} hai mô hình gần ngang nhau. Nếu chỉ đánh giá trên \sps{}, người đọc có thể kết luận sai về độ mạnh tương đối của các phương pháp.
+
+\textbf{Phương pháp đánh giá ảnh hưởng đến kết luận.} Bất định do tập kiểm thử lớn gấp 4 đến 7 lần bất định do seed, và bất định do phiên chạy cũng ngang các chênh lệch giữa GNN. Khi bổ sung khoảng tin cậy, một số kết luận từng được đưa ra ở giai đoạn trước đã phải hạ mức. Ví dụ CodeBERT từng được xem là vượt token\_method một cách rõ ràng, và GCN-B L1 từng được xem là tín hiệu dương cho Graph B. Cả hai đều không đứng vững khi có khoảng tin cậy. Nhóm cho rằng đây là một bài học có giá trị độc lập với kết quả mô hình.
+
+\section{Đối chiếu với các nghiên cứu khác}
+
+Số liệu của đồ án không so trực tiếp được với các bài báo vì khác bộ dữ liệu, tập CWE, cách chia và độ đo. Tuy vậy, chiều của kết quả nhất quán với nhiều nghiên cứu gần đây. LIVABLE \cite{wen2023livable} ghi nhận bỏ nhánh token làm giảm kết quả nhiều hơn bỏ nhánh đồ thị. Vul-LMGNNs \cite{liu2024vullmgnns} ghi nhận CodeBERT đứng riêng đã hơn Devign và ReVeal trên DiverseVul, và ghép thêm GNN gần như không cải thiện. Ni và cộng sự \cite{ni2024extensive} thấy mô hình tuần tự vượt mô hình đồ thị. PrimeVul \cite{ding2025primevul} và Chakraborty và cộng sự \cite{chakraborty2024revisiting} cho thấy điểm số giảm mạnh khi dữ liệu được làm sạch và chia nghiêm ngặt, phù hợp với mức Macro-F1 thấp mà đồ án quan sát được. Farmer và cộng sự báo F1 nhị phân chỉ khoảng 18 khi đánh giá GNN trên DiverseVul với dự án chưa thấy \cite{farmer2026lightweight}, dù bài toán khác với đồ án.
+
+\section{Các mối đe dọa đến tính hợp lệ}
+
+\textbf{Tính hợp lệ nội tại.}
+\begin{itemize}
+  \item Nhãn của DiverseVul có nhiễu. Theo tác giả bộ dữ liệu, chỉ khoảng 60\% nhãn được xác nhận đúng. Kết quả kiểm tra nhãn của nhóm \cho. Nếu nhiễu ở mức này, trần thực tế của bài toán thấp hơn nhiều so với 1.
+  \item Khoảng tin cậy của các thí nghiệm giai đoạn đầu chỉ dựa trên seed 42, vì khi đó chỉ ma trận nhầm lẫn của seed đầu tiên được lưu. Một số kết luận ``không phân biệt được'' hay ``yếu'' giữa các GNN có thể trở thành ``vững'' nếu có dự đoán từng mẫu. Các kết luận ``vững'' của RQ1 không bị ảnh hưởng, vì bootstrap độc lập chỉ có thể làm khoảng tin cậy rộng hơn.
+  \item Ba seed là ít, độ lệch chuẩn theo seed chỉ là ước lượng thô.
+  \item Kết quả huấn luyện trên GPU không hoàn toàn tất định giữa các phiên. Các so sánh giữa những thí nghiệm chạy ở phiên khác nhau mang thêm nguồn nhiễu này.
+\end{itemize}
+
+\textbf{Tính hợp lệ của cấu trúc.}
+\begin{itemize}
+  \item Bước chuẩn hóa token của nhánh đồ thị loại bỏ nội dung chuỗi ký tự và chữ hoa. Đây là lựa chọn có chủ ý để giảm rò rỉ theo dự án, nhưng nó có thể làm nhánh đồ thị chịu thiệt ở các lớp dựa vào dấu hiệu từ vựng. Vì vậy kết luận của RQ1 gắn với cách biểu diễn nút này.
+  \item Ablation loại cạnh chỉ thực hiện trên GGNN, vì GCN không phân biệt loại cạnh.
+  \item CodeBERT bốn đoạn vẫn chỉ đọc 54,1\% số token và nhiều lần chạy chạm trần số epoch, nên kết quả của mô hình văn bản là chặn dưới.
+  \item Ranh giới nhóm lớp 80\% là lựa chọn của nhóm.
+\end{itemize}
+
+\textbf{Tính hợp lệ bên ngoài.}
+\begin{itemize}
+  \item Kết quả chỉ áp dụng cho 23 CWE đơn nhãn của DiverseVul, đồ thị mức hàm và một cách chia cố định cho mỗi kịch bản. Tập đơn nhãn loại bỏ 4.215 hàm đa nhãn, vốn có thể là phần khó nhất.
+  \item 1.278 hàm không trích được đồ thị bị loại, và tỷ lệ loại không đều giữa các lớp.
+  \item Kịch bản \sps{} có một cặp hàm trùng giữa validation và tập kiểm thử, chiếm 0,13\% tập kiểm thử. Kịch bản chính \pw{} không bị ảnh hưởng.
+  \item Đồ án không đánh giá mô hình ngôn ngữ lớn và không chia theo thời gian.
+\end{itemize}
