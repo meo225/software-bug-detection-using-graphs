@@ -1,0 +1,17 @@
+model,protocol,split,max_abs_diff
+majority,project_wise,test,0.0
+majority,project_wise,validation,0.0
+majority,seen_project,test,0.0
+majority,seen_project,validation,0.0
+random,project_wise,test,0.0
+random,project_wise,validation,0.0
+random,seen_project,test,0.0
+random,seen_project,validation,0.0
+token_method,project_wise,test,0.0
+token_method,project_wise,validation,0.0
+token_method,seen_project,test,0.0
+token_method,seen_project,validation,0.0
+token_nodes,project_wise,test,0.0
+token_nodes,project_wise,validation,0.0
+token_nodes,seen_project,test,0.0
+token_nodes,seen_project,validation,0.0

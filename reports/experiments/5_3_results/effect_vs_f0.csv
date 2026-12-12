@@ -1,0 +1,7 @@
+protocol,nhánh,Macro-F1 F0,Macro-F1 nhánh,Δ (F0 − nhánh),độ lệch chuẩn lớn hơn,quy tắc seed,bootstrap 95%,metric phụ cùng dấu,kết luận
+project_wise,A1 bỏ CFG,0.0653,0.0547,0.0106,0.0196,trong độ lệch chuẩn,"[-0.0008, +0.0213]",3/4,không phân biệt được
+project_wise,A2 bỏ DATA_DEP,0.0653,0.0606,0.0047,0.0081,trong độ lệch chuẩn,"[-0.0068, +0.0168]",1/4,không phân biệt được
+project_wise,A3 chỉ AST,0.0653,0.069,-0.0036,0.0032,thấp hơn,"[-0.0176, +0.0106]",3/4,khác biệt yếu
+seen_project,A1 bỏ CFG,0.0939,0.1087,-0.0148,0.0073,thấp hơn,"[-0.0275, -0.0012]",4/4,khác biệt vững
+seen_project,A2 bỏ DATA_DEP,0.0939,0.101,-0.007,0.0055,thấp hơn,"[-0.0232, +0.0093]",4/4,khác biệt yếu
+seen_project,A3 chỉ AST,0.0939,0.1115,-0.0176,0.0112,thấp hơn,"[-0.0298, -0.0048]",4/4,khác biệt vững

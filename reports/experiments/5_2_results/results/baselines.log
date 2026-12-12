@@ -1,0 +1,4 @@
+Số mẫu hợp lệ đọc được: 7799
+project_wise: train=6101, validation=762, test=936
+seen_project: train=6272, validation=764, test=763
+Đã ghi kết quả vào /kaggle/working/results_5_2/baselines

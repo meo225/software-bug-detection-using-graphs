@@ -1,0 +1,35 @@
+{
+  "revision": "faa075ab0e079670044f802161da85f4d170cb96",
+  "n_boot": 2000,
+  "boot_seed": 0,
+  "on_kaggle": false,
+  "baselines_rerun": true,
+  "ablation_methods": [
+    "ablation_f0",
+    "ablation_a1",
+    "ablation_a2",
+    "ablation_a3"
+  ],
+  "methods": [
+    "majority",
+    "random",
+    "token_method",
+    "token_nodes",
+    "gcn_a_default",
+    "gcn_b_default",
+    "ggnn_a_default",
+    "ggnn_b_default",
+    "gcn_a_l1",
+    "gcn_b_l1",
+    "ggnn_b_l1",
+    "arm_c0",
+    "arm_p1",
+    "arm_p2",
+    "codebert_2",
+    "codebert_4",
+    "ablation_f0",
+    "ablation_a1",
+    "ablation_a2",
+    "ablation_a3"
+  ]
+}

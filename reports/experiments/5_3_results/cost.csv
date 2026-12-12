@@ -1,0 +1,9 @@
+nhánh,protocol,cạnh/graph test (TB),giây/lần,epoch tốt nhất,epoch đã chạy,VRAM đỉnh (MB)
+F0 đủ ba loại cạnh,project_wise,2445.9,137,11.3,19.3,1380
+F0 đủ ba loại cạnh,seen_project,1505.4,241,24.3,32.3,1408
+A1 bỏ CFG,project_wise,2025.1,143,15.0,23.0,1285
+A1 bỏ CFG,seen_project,1202.0,194,21.3,29.3,1281
+A2 bỏ DATA_DEP,project_wise,885.8,108,13.0,21.0,903
+A2 bỏ DATA_DEP,seen_project,644.8,155,20.0,28.0,939
+A3 chỉ AST,project_wise,465.0,131,22.3,30.3,880
+A3 chỉ AST,seen_project,341.4,138,22.3,30.3,892

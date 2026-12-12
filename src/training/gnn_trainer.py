@@ -16,7 +16,7 @@ from src.models.gnn import GNNClassifier, collate, count_parameters, filter_edge
 from src.training.losses import balanced_class_weights, build_loss
 
 __all__ = ["balanced_class_weights", "build_loss", "run_training", "evaluate_saved",
-           "seed_everything", "predict", "validation_loss"]
+           "seed_everything", "predict", "predict_details", "validation_loss"]
 
 
 def seed_everything(seed: int) -> None:
@@ -50,6 +50,30 @@ def predict(model: nn.Module, items: list[dict[str, Any]], batch_size: int,
 
 
 @torch.no_grad()
+def predict_details(model: nn.Module, items: list[dict[str, Any]], batch_size: int,
+                    add_reverse: bool, device: torch.device) -> list[dict[str, Any]]:
+    """Prediction từng mẫu, giữ đúng thứ tự ``items``, kèm xác suất để phân tích lỗi.
+
+    ``p_pred`` là xác suất của lớp được dự đoán, ``p_true`` là xác suất mô hình gán cho nhãn
+    thật, ``rank_true`` là hạng của nhãn thật (1 nghĩa là đoán đúng), dùng cho top-k accuracy.
+    """
+    model.eval()
+    records: list[dict[str, Any]] = []
+    for start, batch in zip(range(0, len(items), batch_size),
+                            iterate(items, batch_size, False, random.Random(0), add_reverse, device)):
+        probs = torch.softmax(model(batch).float(), dim=-1)
+        y = batch["y"]
+        p_true = probs.gather(1, y.unsqueeze(1)).squeeze(1)
+        p_pred, y_pred = probs.max(dim=-1)
+        rank_true = (probs > p_true.unsqueeze(1)).sum(dim=-1) + 1
+        for offset in range(y.shape[0]):
+            records.append({"sample_id": items[start + offset]["sample_id"], "y_true": int(y[offset]),
+                            "y_pred": int(y_pred[offset]), "p_pred": round(float(p_pred[offset]), 6),
+                            "p_true": round(float(p_true[offset]), 6), "rank_true": int(rank_true[offset])})
+    return records
+
+
+@torch.no_grad()
 def validation_loss(model: nn.Module, items: list[dict[str, Any]], batch_size: int,
                     add_reverse: bool, device: torch.device, weights: torch.Tensor) -> float:
     """Weighted CE over the whole validation set, independent of batch boundaries.
@@ -79,6 +103,7 @@ def run_training(
     return_state: bool = False, edge_types: tuple[int, ...] | None = None,
     loss: str = "weighted_ce", token_init: torch.Tensor | None = None,
     focal_gamma: float = 2.0, label_smoothing: float = 0.1, head_fraction: float = 0.5,
+    return_predictions: bool = False,
 ) -> dict[str, Any]:
     """Huấn luyện một cấu hình với một seed. Chọn epoch tốt nhất theo Macro-F1 trên validation."""
     if early_stopping not in {"macro_f1", "val_loss"}:
@@ -157,10 +182,15 @@ def run_training(
     train_seconds = time.time() - start
 
     model.load_state_dict(best_state)
-    reports = {}
+    reports, predictions = {}, {}
     evaluation_parts = [("validation", val)] + ([("test", test)] if evaluate_test else [])
     for name, part in evaluation_parts:
-        yt, yp = predict(model, part, batch_size, add_reverse, device)
+        if return_predictions:
+            predictions[name] = predict_details(model, part, batch_size, add_reverse, device)
+            yt = [r["y_true"] for r in predictions[name]]
+            yp = [r["y_pred"] for r in predictions[name]]
+        else:
+            yt, yp = predict(model, part, batch_size, add_reverse, device)
         reports[name] = classification_report(yt, yp, labels)
     peak_mb = torch.cuda.max_memory_allocated() / 2**20 if device.type == "cuda" else None
     result = {"reports": reports, "best_epoch": best_epoch, "epochs_run": len(history),
@@ -170,6 +200,8 @@ def run_training(
 
     if return_state:
         result["state_dict"] = {k: v.detach().cpu().clone() for k, v in best_state.items()}
+    if return_predictions:
+        result["predictions"] = predictions
     return result
 
 

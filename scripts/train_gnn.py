@@ -64,6 +64,8 @@ def parse_args() -> argparse.Namespace:
                         "Mỗi tệp tự khai báo protocol của nó, nên thứ tự không quan trọng")
     p.add_argument("--validation-only", action="store_true", help="Never load or evaluate test tensors")
     p.add_argument("--save-checkpoints", action="store_true")
+    p.add_argument("--save-predictions", action="store_true",
+                   help="Ghi predictions.csv: prediction và xác suất từng mẫu validation, test")
     p.add_argument("--config-id", default="B0")
     p.add_argument("--dataset-id", default="unspecified", help="Dataset name and immutable Kaggle version")
     p.add_argument("--frozen-selection", type=Path, help="Evaluate only the frozen winner, without training")
@@ -80,6 +82,8 @@ def parse_args() -> argparse.Namespace:
         p.error("--loss và --token-init chưa dùng được với --frozen-selection")
     if args.focal_gamma < 0 or not 0 <= args.label_smoothing < 1 or not 0 < args.head_fraction < 1:
         p.error("focal gamma, label smoothing hoặc head fraction không hợp lệ")
+    if args.save_predictions and args.frozen_selection:
+        p.error("--save-predictions chưa dùng được với --frozen-selection")
     if args.edge_types and (args.frozen_selection or args.save_checkpoints):
         p.error("--edge-types chưa dùng được với --frozen-selection hoặc --save-checkpoints")
     if min(args.dim, args.num_layers, args.batch_size, args.max_epochs, args.patience) < 1:
@@ -139,7 +143,7 @@ def main() -> int:
     if sensitivity:
         metadata["purpose"] = "test sensitivity analysis; not used for selection"
     write_json(a.out_dir / "metadata.json", metadata)
-    rows, per_class, matrices, histories = [], [], {}, []
+    rows, per_class, matrices, histories, predictions = [], [], {}, [], []
     for protocol in a.protocols:
         vocab = json.loads((a.processed_dir / protocol / "vocab.json").read_text(encoding="utf-8"))
         n_types, n_tokens = len(vocab["node_type"]), len(vocab["token"])
@@ -182,7 +186,7 @@ def main() -> int:
                             edge_types=tuple(a.edge_types) if a.edge_types else None,
                             return_state=a.save_checkpoints, loss=a.loss, token_init=token_init,
                             focal_gamma=a.focal_gamma, label_smoothing=a.label_smoothing,
-                            head_fraction=a.head_fraction)
+                            head_fraction=a.head_fraction, return_predictions=a.save_predictions)
                         if a.save_checkpoints:
                             checkpoint = f"{protocol}_{graph}_{kind}_{seed}.pt"
                             state = out.pop("state_dict")
@@ -215,6 +219,10 @@ def main() -> int:
                         if seed == a.seeds[0]:
                             matrices[f"{tag}|{split}"] = rep["confusion_matrix"]
                     histories.append({"tag": tag, "history": out["history"]})
+                    for split, records in out.get("predictions", {}).items():
+                        predictions += [{"protocol": protocol, "graph": graph, "model": kind, "seed": seed,
+                                         "split": split, **record} for record in records]
+                    write_csv(a.out_dir / "predictions.csv", predictions)
                     write_csv(a.out_dir / "results.csv", rows)  # ghi dần để không mất khi phiên chết
                     write_csv(a.out_dir / "per_class.csv", per_class)
                     write_json(a.out_dir / "metadata.json", metadata)
@@ -227,6 +235,8 @@ def main() -> int:
     lines = summary_lines(title, rows, ("protocol", "graph", "model", "split"))
     (a.out_dir / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     metadata["artifacts_sha256"] = {name: digest(a.out_dir / name) for name in ARTIFACTS}
+    if a.save_predictions:  # khóa riêng để không đổi bộ ARTIFACTS mà 4.1b, 4.2 kiểm tra
+        metadata["predictions_sha256"] = digest(a.out_dir / "predictions.csv")
     write_json(a.out_dir / "metadata.json", metadata)
     print("\n".join(lines))
     return 0

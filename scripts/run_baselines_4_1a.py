@@ -34,10 +34,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--seeds", type=int, nargs="+", default=[42, 43, 44])
     parser.add_argument("--protocols", nargs="+", default=list(tb.PROTOCOL_COLUMNS))
     parser.add_argument("--max-features", type=int, default=200_000)
+    parser.add_argument("--save-predictions", action="store_true",
+                        help="Ghi thêm predictions.csv: nhãn thật và nhãn dự đoán của từng mẫu")
     return parser.parse_args()
 
 
-def evaluate_all(args: argparse.Namespace) -> tuple[list[dict], list[dict], dict]:
+def evaluate_all(args: argparse.Namespace) -> tuple[list[dict], list[dict], dict, list[dict]]:
     cwe_mapping = tb.load_cwe_mapping(args.schema)
     labels = [cwe for cwe, _ in sorted(cwe_mapping.items(), key=lambda kv: kv[1])]
     samples = tb.load_samples(args.graph_a_dir, args.manifest, cwe_mapping)
@@ -46,6 +48,7 @@ def evaluate_all(args: argparse.Namespace) -> tuple[list[dict], list[dict], dict
     rows: list[dict] = []
     per_class: list[dict] = []
     matrices: dict[str, list[list[int]]] = {}
+    predicted: list[dict] = []
 
     for protocol in args.protocols:
         parts = tb.split_samples(samples, protocol)
@@ -94,7 +97,11 @@ def evaluate_all(args: argparse.Namespace) -> tuple[list[dict], list[dict], dict
                                           "support": report["per_class_support"][i]})
                     if seed == args.seeds[0]:
                         matrices[f"{protocol}|{split}|{model}"] = report["confusion_matrix"]
-    return rows, per_class, matrices
+                    if args.save_predictions:
+                        predicted += [{"protocol": protocol, "split": split, "model": model, "seed": seed,
+                                       "sample_id": s["sample_id"], "y_true": s["y"], "y_pred": int(p)}
+                                      for s, p in zip(eval_set, y_pred)]
+    return rows, per_class, matrices, predicted
 
 
 def write_csv(path: Path, rows: list[dict]) -> None:
@@ -129,7 +136,8 @@ def main() -> int:
         print(f"Lỗi không tìm thấy thư mục graph_a: {args.graph_a_dir}", file=sys.stderr)
         return 1
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    rows, per_class, matrices = evaluate_all(args)
+    rows, per_class, matrices, predicted = evaluate_all(args)
+    write_csv(args.out_dir / "predictions.csv", predicted)
     write_csv(args.out_dir / "results.csv", rows)
     write_csv(args.out_dir / "per_class.csv", per_class)
     (args.out_dir / "confusion_matrices.json").write_text(json.dumps(matrices), encoding="utf-8")
