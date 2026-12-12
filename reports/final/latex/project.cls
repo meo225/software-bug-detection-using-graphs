@@ -41,6 +41,7 @@
 \newcommand{\@stuname}{}
 \newcommand{\stuname}[1]{\renewcommand{\@stuname}{#1}}
 \newcommand{\@stunamewithid}{}
+\newcommand{\@reporttypetitle}{BÁO CÁO ĐỒ ÁN MÔN HỌC}
 \newcommand{\stunamewithid}[1]{\renewcommand{\@stunamewithid}{#1}}
 \newcommand{\@reportplace}{TP. HỒ CHÍ MINH}
 \newcommand{\reportplace}[1]{\renewcommand{\@reportplace}{#1}}
@@ -84,45 +85,31 @@
 \pagestyle{fancy}
 \fancyhf{}
 
-%Second Cover page
+%Second Cover page (theo mẫu Word của trường: khung xanh, logo, thông tin nhóm)
+\definecolor{uitblue}{HTML}{215E99}
+\newcommand{\@coverinfo}{}
+\newcommand{\coverinfo}[1]{\renewcommand{\@coverinfo}{#1}}
 \def\coverpage{
   \pagestyle{empty}
-  \large\bfseries
   \begin{tikzpicture}[remember picture,overlay]
-    \draw[line width=3pt](
-    $(current page.north west) + (3.0cm,-2.0cm)$
-    ) rectangle (
-    $(current page.south east) + (-2.0cm,2.0cm)$
-    );
-    \draw[line width=1pt](
-    $(current page.north west) + (2.9cm,-1.9cm)$
-    ) rectangle (
-    $(current page.south east) + (-1.9cm,1.9cm)$
-    );
+    \draw[uitblue,line width=0.6pt]($(current page.north west)+(1.55cm,-1.55cm)$) rectangle ($(current page.south east)+(-1.55cm,1.55cm)$);
+    \draw[uitblue,line width=3pt]($(current page.north west)+(1.85cm,-1.85cm)$) rectangle ($(current page.south east)+(-1.85cm,1.85cm)$);
   \end{tikzpicture}
-  \vspace*{-3\baselineskip}
+  \vspace*{-2\baselineskip}
   \begin{center}
-    \uppercase{\@upperuniname} \\
-    \uppercase{\@uniname} \\
-    \uppercase{\@deptname} \\
-    \vfill
-    \uppercase{\@stunamewithid}
-    \vfill
-    \uppercase{\@reporttype}
-    \vfill
-    {\fontsize{17}{22}\selectfont{\parbox[c]{0.85\linewidth}{\centering\@title}}} \\
-    \vfill
-    {\fontsize{14}{18}\selectfont\mdseries{\parbox[c]{0.85\linewidth}{\centering\@titleen}}}\bfseries
-    \vfill
-    \uppercase{\@supervisor} \\
-    \uppercase{\@supervisorname}
+    {\bfseries\large \uppercase{\@uniname}, ĐHQG-HCM}\\[6pt]
+    {\bfseries\large \uppercase{\@deptname}}\\[1.0cm]
+    \includegraphics[height=4.3cm]{graphics/brand/uit-logo.png}\\[1.1cm]
+    {\bfseries\fontsize{17}{22}\selectfont \uppercase{\@reporttypetitle}}\\[10pt]
+    {\bfseries\fontsize{14}{19}\selectfont ĐỀ TÀI:\\ \parbox[t]{0.88\linewidth}{\centering\uppercase{\@title}}}
   \end{center}
   \vfill
-  \vfill
-  \mdseries
-  \begin{center}
-    \uppercase{\@reportplace, \@reporttime}
-  \end{center}
+  \begin{flushleft}
+    \hspace*{1.0cm}\begin{minipage}{0.86\linewidth}
+    \@coverinfo
+    \end{minipage}
+  \end{flushleft}
+  \vspace*{0.8cm}
   \normalsize
   \cleardoublepage
   \pagestyle{fancy}
