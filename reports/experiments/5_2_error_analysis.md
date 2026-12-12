@@ -55,7 +55,7 @@ Bài DiverseVul tự kiểm tra 50 mẫu và báo khoảng 60% nhãn đúng. Nh�
 
 - **Chọn mẫu.** `select_audit_sample` rút ngẫu nhiên 50 mẫu từ test `project_wise`, seed 42, **trước khi có prediction**, nên không thiên về mẫu mô hình làm sai. Kiểm thử xác nhận bảng đã commit trùng đúng tập mẫu do hàm chọn. Kết quả: 50 mẫu thuộc 16 CWE và 17 project.
 - **Tệp cho người kiểm tra.**
-  - [label_audit_sheet.csv](5_2_results/label_audit/label_audit_sheet.csv): mỗi dòng một mẫu, kèm CVE, link commit, commit message, số hàm cùng commit. Bốn cột trống cần điền là `verdict`, `cwe_match`, `annotator` và `note`.
+  - [label_audit_sheet.csv](5_2_results/label_audit/label_audit_sheet.csv): mỗi dòng một mẫu, kèm CVE, link commit, commit message, số hàm cùng commit. Bốn cột `verdict`, `cwe_match`, `annotator` và `note` đã được điền, xem kết quả bên dưới.
   - [label_audit_functions.md](5_2_results/label_audit/label_audit_functions.md): mã nguồn đầy đủ của từng hàm để đọc.
 - **Thang `verdict`**, giữ đúng thang của bài DiverseVul để so được:
 
@@ -71,7 +71,25 @@ Bài DiverseVul tự kiểm tra 50 mẫu và báo khoảng 60% nhãn đúng. Nh�
 - **Kết quả báo** là tỷ lệ mỗi loại kèm CI Wilson 95%, cùng tỷ lệ "nhãn dùng được", tức `correct` và `cwe_match = yes`. Với n = 50, CI Wilson rộng khoảng ±14 điểm phần trăm, nên chỉ đủ phân biệt "khoảng 60%" với "khoảng 90%". Không đủ để so tinh.
 - Notebook ghép bảng đã điền với prediction để xem mô hình có sai nhiều hơn ở mẫu nhãn nhiễu không.
 
-**Quan sát khi tạo bảng, chưa phải kết quả.** Mẫu `row-692` (gdk-pixbuf) có commit message nói về sửa mã xử lý focus nhưng mang nhãn CWE-20. Người kiểm tra nên chú ý loại trường hợp này.
+**Cách thực hiện.** Một mô hình ngôn ngữ soạn bản nháp từ commit message, mã hàm và, với 23 mẫu khó, diff của commit. Nhóm 3 kiểm tra lại từng dòng rồi chốt, nên cột `annotator` ghi "Nhóm 3". Bản nháp trước khi có diff nằm ở lịch sử git của tệp.
+
+**Kết quả** (n = 50, CI Wilson 95%):
+
+| Chỉ tiêu | Số mẫu | Tỷ lệ | CI 95% |
+| :--- | ---: | ---: | :--- |
+| `correct` | 26 | 52% | 39% đến 65% |
+| `spread` | 20 | 40% | 28% đến 54% |
+| `consistency` | 3 | 6% | 2% đến 16% |
+| `irrelevant` | 1 | 2% | 0,4% đến 11% |
+| Liên quan lỗ hổng (`correct` hoặc `spread`) | 46 | 92% | 81% đến 97% |
+| `cwe_match = yes` | 31 | 62% | 48% đến 74% |
+| `cwe_match = no` | 8 | 16% | 8% đến 29% |
+| `cwe_match = unsure` | 7 | 14% | 7% đến 26% |
+| Nhãn dùng được (`correct` và `yes`) | 16 | 32% | 21% đến 46% |
+
+Nhiễu nhãn nằm chủ yếu ở loại CWE, ít ở việc hàm có lỗi hay không. Các nhãn CWE-703 thường quá rộng so với lỗi thật, và một số nhãn CWE-119 gán cho lỗi cạn tài nguyên hoặc path traversal.
+
+**Lưu ý.** Mẫu `row-692` (gdk-pixbuf) có commit message nói về mã xử lý focus của GTK, nhưng diff cho thấy commit tăng cường các bộ nạp ảnh GIF, PNG và TIFF. Hàm `gif_read` chỉ đổi kiểu trả về nên được xếp `consistency`.
 
 ## 4. Kết quả
 
